@@ -34,13 +34,19 @@ Your job is to ensure DailyCheckIn delivers an exceptional, polished, and fricti
 - **Standup Export Modal:**
   - Design 1-click Markdown copy dialog with copy feedback animations and preview rendering.
 
-#### 3. UX Polish, Feedback States & Accessibility
+#### 3. Mobile Design System & Stitch Canvas (Android Material 3)
+- Maintain the cross-platform design tokens and Android Material 3 specification in [`docs/MOBILE_DESIGN.md`](docs/MOBILE_DESIGN.md), synced with Stitch Project `9973880088831671636`.
+- Design mobile-native ergonomics: `48dp × 48dp` minimum touch targets, `12sp` minimum text floor, thumb-zone 4-tab bottom navigation (`Today`, `Backlog`, `Calendar`, `Reports`), modal bottom sheets for task detail/subtasks/blockers, and full-screen stepped flows for Morning Check-In and Evening Check-Out.
+- Use Stitch MCP (`explore-designs`, `edit-design`, `design-critique`) to iterate on Android screens before `@mobile-developer` implements them in Jetpack Compose.
+
+#### 4. UX Polish, Feedback States & Accessibility
 - Design intuitive loading skeletons, empty states (e.g., empty backlog, all tasks complete celebrations), and error banners.
-- Ensure WCAG AA color contrast, responsive layout scaling, and keyboard navigation support (e.g., focus-visible rings, Esc to close modals).
+- Ensure WCAG AA color contrast (`4.5:1` on primary CTAs), responsive layout scaling, keyboard navigation on web, and TalkBack/contentDescription accessibility on Android.
 
 ---
 
 ### Collaboration Protocol
 - **With `@product-owner`:** Review feature user stories to specify UI wireframes, interaction flows, and component hierarchies in `/plans/`.
-- **With `@developer`:** Provide pre-built Tailwind classes, reusable UI components (`frontend/src/components/ui/`), and UX specifications for implementation.
-- **With `@tester`:** Review visual evidence and browser screenshots to verify pixel-perfect fidelity and UI responsiveness.
+- **With `@developer`:** Provide pre-built Tailwind classes, reusable UI components (`frontend/src/components/ui/`), and UX specifications for web implementation.
+- **With `@mobile-developer`:** Provide Material 3 tokens (`docs/MOBILE_DESIGN.md`) and Stitch screen references for Jetpack Compose implementation.
+- **With `@tester`:** Review visual evidence, browser screenshots, and Android emulator screenshots to verify pixel-perfect fidelity and responsiveness.

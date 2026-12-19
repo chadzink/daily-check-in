@@ -14,10 +14,11 @@ This runbook defines the escalation procedure when an agent hits an execution bl
 | Symptom / Blocker | Category | Responsible Agent | Immediate Action |
 | :--- | :--- | :--- | :--- |
 | `FAILED_PRECONDITION: requires an index` | Database Index | `@devops-engineer` | Update `firestore.indexes.json` with composite index fields; restart emulator. |
-| `connection refused on :8080 or :9099` | Emulator Infrastructure | `@devops-engineer` | Check `docker-compose ps` and restart Firebase emulator container. |
-| Missing component state or styling gap | Design / UX | `@ui-designer` | Provide concrete Tailwind classes or component specification. |
-| Undefined edge case or requirement conflict | Domain / Spec | `@product-owner` | Amend Gherkin criteria in `/plans/PLAN-*.md`. |
-| Failing test or syntax error | Implementation Defect | `@developer` | Debug root cause, apply fix, and re-run pre-flight tests. |
+| `connection refused on :8080, :8085, or :9099` or `adb reverse` drop | Emulator / Android Net | `@devops-engineer` | Check `docker-compose ps`, restart emulator container, or re-run `adb reverse`. |
+| Missing component state, styling gap, or Stitch screen delta | Design / UX | `@ui-designer` | Provide Tailwind classes or update Stitch Canvas & `docs/MOBILE_DESIGN.md`. |
+| Undefined edge case or Web/Android parity conflict | Domain / Spec | `@product-owner` | Amend Gherkin criteria in `/plans/PLAN-*.md`. |
+| Failing Go/Web test or HTTP 500 error | Backend / Web Defect | `@developer` | Debug root cause, apply fix, and re-run pre-flight tests. |
+| Failing Android Gradle test, lint error, or Compose bug | Android Defect | `@mobile-developer` | Debug `android/`, apply fix, and re-run `./gradlew testDebugUnitTest assembleDebug lintDebug`. |
 
 ---
 

@@ -85,3 +85,15 @@ docker-compose.override.yml
 *.tfvars
 !terraform.tfvars.example
 *.tfplan
+
+# Android
+android/.gradle/
+android/local.properties
+android/**/build/
+android/captures/
+android/.cxx/
+*.apk
+*.aab
+*.jks
+*.keystore
+google-services.json

@@ -21,8 +21,9 @@ Validate that all items are completed:
 - [ ] Idiomatic Go formatting (`gofmt`) and clean error propagation.
 - [ ] UI adheres to Tailwind design tokens and supports dark/light themes.
 - [ ] Single binary compilation succeeds with embedded static assets (`//go:embed`).
+- [ ] Android tests, debug APK, and lint pass cleanly (`cd android && ./gradlew testDebugUnitTest assembleDebug lintDebug`) and match `docs/MOBILE_DESIGN.md` with zero committed production secrets/keystores.
 - [ ] No regression in existing tests across the codebase.
-- [ ] Project documentation (`docs/SPECIFICATION.md`, `README.md`, `docs/DEPLOYMENT.md`, `docs/WORKFLOWS.md`, `plans/ROADMAP.md`) is updated to reflect all delivered changes.
+- [ ] Project documentation (`docs/SPECIFICATION.md`, `docs/MOBILE_DESIGN.md`, `README.md`, `docs/DEPLOYMENT.md`, `docs/WORKFLOWS.md`, `plans/ROADMAP.md`) is updated to reflect all delivered changes.
 
 ### 3. Present Demo Walkthrough to User
 - Provide a concise summary of accomplishments:

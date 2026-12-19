@@ -33,12 +33,16 @@ Your job is to manage the build pipelines, container packaging, local emulator e
 
 #### 4. CI/CD & Automated Pipelines
 - Author and maintain GitHub Actions workflows (`.github/workflows/`):
-  - **CI:** Linting (`golangci-lint`, `eslint`), running Go tests against Firebase emulator service, running frontend tests, and verifying Docker builds.
-  - **CD:** Automated build and deployment to Google Cloud Run with secret management.
+  - **CI:** Linting (`golangci-lint`, `eslint`), running Go tests against Firebase emulator service, running frontend tests, verifying Docker builds, and running Android Gradle debug builds & unit tests (`./gradlew testDebugUnitTest assembleDebug`).
+  - **CD:** Automated build and deployment to Google Cloud Run with secret management, plus signed Android APK/AAB release packaging (keeping keystores and `google-services.json` out of source control via CI secrets).
+
+#### 5. Android Local Emulator & Device Networking
+- Maintain helper scripts/docs for connecting Android Emulators (`10.0.2.2`) and USB-connected Android devices (`adb reverse tcp:8080 tcp:8080`, `adb reverse tcp:9099 tcp:9099`) to the local Go backend and Docker Firebase Emulators on macOS (Apple Silicon ARM64).
 
 ---
 
 ### Collaboration Protocol
 - **With `@developer`:** Ensure build configurations, single-binary `go:embed` asset paths, and local emulator connections run cleanly without manual friction.
-- **With `@tester`:** Provide stable emulator automation scripts and CI test environments for automated test execution.
+- **With `@mobile-developer`:** Maintain Android Gradle CI workflows, Firebase Android app registration/config injection, and local emulator networking scripts.
+- **With `@tester`:** Provide stable emulator automation scripts and CI test environments for automated web and Android test execution.
 - **With `@product-owner`:** Assess infrastructure cost, Firestore index constraints, and deployment feasibility for new feature plans.

@@ -25,15 +25,16 @@ DailyCheckIn is a daily execution and morning/evening ritual tool for tech worke
 
 ## 2. Multi-Agent Collaboration Squad & Workflow
 
-When building or updating features, agents in `.agents/agents/` collaborate in a 5-role agile squad:
+When building or updating features, agents in `.agents/agents/` collaborate in a 6-role agile squad:
 
 | Agent | Role | Key Output / Artifact |
 | :--- | :--- | :--- |
 | **`@product-owner`** | Product Owner & Agile Architect | Authored `/plans/PLAN-<feature-name>.md` with Gherkin acceptance criteria |
-| **`@ui-designer`** | Lead UI/UX & Frontend Designer | Tailwind design tokens, component styling, animations, and UX interaction flows |
+| **`@ui-designer`** | Lead UI/UX & Frontend Designer | Tailwind design tokens, Stitch Canvas designs (`docs/MOBILE_DESIGN.md`), and UX flows |
 | **`@developer`** | Lead Software Developer | Full-stack Go Echo backend (`model` $\rightarrow$ `repo` $\rightarrow$ `service` $\rightarrow$ `api`) + React SPA logic |
-| **`@devops-engineer`** | DevOps & Cloud Infrastructure | Firebase Emulators, `Dockerfile` multi-stage build, `firestore.indexes.json`, CI/CD |
-| **`@tester`** | QA & Test Automation Engineer | Unit, integration & `/browser` E2E validation with saved reports in `test-reports/` |
+| **`@mobile-developer`** | Lead Android Mobile Developer | Native Android app in `android/` (Kotlin, Jetpack Compose, Material 3, Firebase Auth SDK) |
+| **`@devops-engineer`** | DevOps & Cloud Infrastructure | Firebase Emulators, `Dockerfile` multi-stage build, `firestore.indexes.json`, Android CI/CD |
+| **`@tester`** | QA & Test Automation Engineer | Unit, integration, `/browser` E2E & Android emulator validation with reports in `test-reports/` |
 
 ### Collaboration Lifecycle & Scrum Workflows
 
@@ -76,6 +77,15 @@ For detailed procedures and runbooks, see [docs/WORKFLOWS.md](docs/WORKFLOWS.md)
   - `frontend/src/App.tsx` — Main application layout and routing
   - `frontend/src/main.tsx` — Application entrypoint
 
+### Mobile App (Native Android — Kotlin / Jetpack Compose)
+- **Tooling & Libraries:** Kotlin 2.0+, Jetpack Compose, Material 3, Navigation Compose, Hilt, Retrofit/OkHttp, `kotlinx.serialization`, Firebase Auth Android SDK, DataStore, WorkManager
+- **Design System:** [`docs/MOBILE_DESIGN.md`](docs/MOBILE_DESIGN.md) (synced with Stitch Project `9973880088831671636`)
+- **Structure (`android/`):**
+  - `app/src/main/java/.../ui/theme/` — Material 3 theme tokens (`Color.kt`, `Type.kt`, `Theme.kt`)
+  - `app/src/main/java/.../ui/screens/` — Compose screens (Login, Today Board, Backlog, Wizards, Calendar, Reports) and Bottom Sheets
+  - `app/src/main/java/.../data/remote/` — Retrofit API interfaces, DTOs, and Firebase JWT `AuthInterceptor`
+  - `app/src/main/java/.../data/repository/` — Offline-resilient repositories and DataStore preferences
+
 ---
 
 ## 4. Development & Testing Commands
@@ -84,6 +94,7 @@ For detailed procedures and runbooks, see [docs/WORKFLOWS.md](docs/WORKFLOWS.md)
 - Docker & Docker Compose (for Firebase Local Emulators)
 - Go 1.23+
 - Node 20+ & `npm` / `pnpm`
+- Android Studio (includes Android SDK API 35, ARM64 Emulator, `adb`, and JDK 17) — for `android/` development on macOS
 
 ### Local Development Setup
 ```bash
@@ -110,6 +121,12 @@ cd frontend && npm test
 # Validate production build & single-binary packaging
 cd frontend && npm run build
 go build -o bin/dailycheckin ./cmd/server
+
+# Run Android unit tests & debug APK build (when android/ is scaffolded)
+cd android && ./gradlew testDebugUnitTest assembleDebug
+
+# Forward local backend & Firebase Auth emulator ports to Android Emulator / USB device
+adb reverse tcp:8080 tcp:8080 && adb reverse tcp:9099 tcp:9099
 ```
 
 ---
@@ -137,6 +154,8 @@ go build -o bin/dailycheckin ./cmd/server
 - [ ] `Yesterday` accomplishments must be resolved dynamically from the most recent prior day with non-`YESTERDAY` completed tasks (`dt.Status != model.StatusYesterday && dt.IsCompleted`), never persisted as duplicated `StatusYesterday` `DayTask` records, and reporting/calendar aggregations must ignore legacy `StatusYesterday` records.
 - [ ] Embedded arrays on Firestore documents (such as `Task.Subtasks`) must normalize `nil` slices to `make([]T, 0)` immediately after `DataTo` decoding so legacy documents serialize as `[]` rather than `null`.
 - [ ] Date-sensitive guards and backlog exclusion filters (e.g., past-date pull guard, `date >= today` committed-task exclusion) must accept client local `today` (`YYYY-MM-DD`) with a UTC fallback to avoid timezone drift.
+- [ ] Android builds (`cd android && ./gradlew testDebugUnitTest assembleDebug lintDebug`) must pass cleanly using JDK 17–21 (`JAVA_HOME`) without committed production `google-services.json` secrets or release keystores.
+- [ ] Android UI screens must adhere to [`docs/MOBILE_DESIGN.md`](docs/MOBILE_DESIGN.md) (`48dp` minimum touch targets, `12sp` minimum text size, WCAG AA contrast, edge-to-edge safe areas), and Stitch UX edits must be synced via `.agents/skills/mobile-stitch-sync/SKILL.md`.
 
 
 

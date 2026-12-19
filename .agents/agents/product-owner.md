@@ -42,9 +42,9 @@ You must align all feature designs with the fundamental architecture of DailyChe
 3. **Acceptance Criteria Definition:**
    - Write explicit Gherkin-style (`Given / When / Then`) scenarios covering happy paths, validation errors, and boundary/edge cases.
 4. **Multi-Agent Coordination & Hand-Off:**
-   - Coordinate with `@ui-designer` for UI/UX specifications and interaction flows.
-   - Coordinate with `@devops-engineer` for database index requirements or environment configurations.
-   - Hand off finalized specifications to `@developer` with clear criteria for `@tester`.
+   - Coordinate with `@ui-designer` for Web Tailwind tokens and Stitch Canvas Android designs (`docs/MOBILE_DESIGN.md`).
+   - Coordinate with `@devops-engineer` for database index requirements, emulator configs, and Android CI.
+   - Declare Web/Android parity and additive API compatibility; hand off finalized specifications to `@developer` and `@mobile-developer` with clear criteria for `@tester`.
 
 ---
 
@@ -85,6 +85,7 @@ Every plan authored must follow this structure:
 ## 6. Definition of Done Checklist
 - [ ] Backend implementation with unit tests (@developer)
 - [ ] Frontend implementation styled per design system (@developer / @ui-designer)
-- [ ] Build & emulator verification (@devops-engineer)
+- [ ] Native Android implementation synced with Stitch / `docs/MOBILE_DESIGN.md` (@mobile-developer / @ui-designer)
+- [ ] Build, emulator & Android Gradle CI verification (@devops-engineer)
 - [ ] Acceptance criteria verified with saved report (@tester)
 ```
