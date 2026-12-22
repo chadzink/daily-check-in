@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -24,21 +26,49 @@ android {
         }
     }
 
+    val localProps = Properties().apply {
+        val localFile = rootProject.file("local.properties")
+        if (localFile.exists()) {
+            localFile.inputStream().use { load(it) }
+        }
+    }
+
+    fun resolveProp(name: String, default: String): String {
+        val fromProject = (project.findProperty(name) as String?)?.takeIf { it.isNotBlank() }
+        if (fromProject != null) return fromProject
+        val fromLocal = localProps.getProperty(name)?.takeIf { it.isNotBlank() }
+        return fromLocal ?: default
+    }
+
     buildTypes {
         debug {
-            val apiBaseUrl = (project.findProperty("DAILYCHECKIN_DEBUG_API_URL") as String?)
-                ?: "http://10.0.2.2:8080/api/"
-            val authEmulatorHost = (project.findProperty("FIREBASE_AUTH_EMULATOR_HOST_ANDROID") as String?)
-                ?: "10.0.2.2"
-            val authEmulatorPort = (project.findProperty("FIREBASE_AUTH_EMULATOR_PORT_ANDROID") as String?)
-                ?: "9099"
+            val apiBaseUrl = resolveProp("DAILYCHECKIN_DEBUG_API_URL", "http://10.0.2.2:8080/api/")
+            val authEmulatorHost = resolveProp("FIREBASE_AUTH_EMULATOR_HOST_ANDROID", "10.0.2.2")
+            val authEmulatorPort = resolveProp("FIREBASE_AUTH_EMULATOR_PORT_ANDROID", "9099")
             buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
             buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "true")
+            buildConfigField("boolean", "SHOW_DEMO_BUTTON", "true")
             buildConfigField("String", "FIREBASE_AUTH_EMULATOR_HOST", "\"$authEmulatorHost\"")
             buildConfigField("int", "FIREBASE_AUTH_EMULATOR_PORT", authEmulatorPort)
             buildConfigField("String", "FIREBASE_PROJECT_ID", "\"dailycheckin-local\"")
             buildConfigField("String", "FIREBASE_API_KEY", "\"fake-local-api-key\"")
             buildConfigField("String", "FIREBASE_APP_ID", "\"1:000000000000:android:dailycheckinlocal\"")
+        }
+        create("prodDebug") {
+            initWith(getByName("debug"))
+            matchingFallbacks += listOf("debug")
+            val apiBaseUrl = resolveProp("DAILYCHECKIN_PROD_API_URL", "https://checkin.chadzink.com/api/")
+            val fbProjectId = resolveProp("FIREBASE_PROJECT_ID", "dailycheckin-prod")
+            val fbApiKey = resolveProp("FIREBASE_API_KEY", "")
+            val fbAppId = resolveProp("FIREBASE_APP_ID", "")
+            buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+            buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "false")
+            buildConfigField("boolean", "SHOW_DEMO_BUTTON", "false")
+            buildConfigField("String", "FIREBASE_AUTH_EMULATOR_HOST", "\"\"")
+            buildConfigField("int", "FIREBASE_AUTH_EMULATOR_PORT", "0")
+            buildConfigField("String", "FIREBASE_PROJECT_ID", "\"$fbProjectId\"")
+            buildConfigField("String", "FIREBASE_API_KEY", "\"$fbApiKey\"")
+            buildConfigField("String", "FIREBASE_APP_ID", "\"$fbAppId\"")
         }
         release {
             isMinifyEnabled = true
@@ -47,13 +77,13 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            val apiBaseUrl = (project.findProperty("DAILYCHECKIN_PROD_API_URL") as String?)
-                ?: "https://dailycheckin.example.com/api/"
-            val fbProjectId = (project.findProperty("FIREBASE_PROJECT_ID") as String?) ?: "dailycheckin-prod"
-            val fbApiKey = (project.findProperty("FIREBASE_API_KEY") as String?) ?: ""
-            val fbAppId = (project.findProperty("FIREBASE_APP_ID") as String?) ?: ""
+            val apiBaseUrl = resolveProp("DAILYCHECKIN_PROD_API_URL", "https://checkin.chadzink.com/api/")
+            val fbProjectId = resolveProp("FIREBASE_PROJECT_ID", "dailycheckin-prod")
+            val fbApiKey = resolveProp("FIREBASE_API_KEY", "")
+            val fbAppId = resolveProp("FIREBASE_APP_ID", "")
             buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
             buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "false")
+            buildConfigField("boolean", "SHOW_DEMO_BUTTON", "false")
             buildConfigField("String", "FIREBASE_AUTH_EMULATOR_HOST", "\"\"")
             buildConfigField("int", "FIREBASE_AUTH_EMULATOR_PORT", "0")
             buildConfigField("String", "FIREBASE_PROJECT_ID", "\"$fbProjectId\"")

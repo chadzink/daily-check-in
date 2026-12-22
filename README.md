@@ -37,6 +37,11 @@ A personal morning ritual and daily execution tool designed for technology and k
 - **Ordering & Controls:** Accessible Up/Down arrow buttons & clickable `#N` jump-to-index reordering
 - **Icons & Utilities:** `lucide-react`, `date-fns`
 
+### Mobile App (Native Android)
+- **Language & UI:** Kotlin 2.0+, Jetpack Compose, Material 3, Navigation Compose
+- **DI, Networking & Auth:** Hilt, Retrofit/OkHttp (`AuthInterceptor`), `kotlinx.serialization`, Firebase Auth Android SDK, DataStore
+- **Design System:** [`docs/MOBILE_DESIGN.md`](docs/MOBILE_DESIGN.md) (synced with Google Stitch)
+
 ### Infrastructure & DevOps
 - **Hosting / Compute:** Google Cloud Run (Serverless container runtime, Free-Tier defaults)
 - **Database & Auth:** Google Cloud Firestore & Firebase Authentication
@@ -73,11 +78,17 @@ DailyCheckIn/
 │   ├── package.json
 │   ├── tailwind.config.js
 │   └── vite.config.ts
+├── android/
+│   ├── README.md                   # Android setup, build types (debug/prodDebug/release), install & test guide
+│   ├── app/src/main/java/.../      # Kotlin/Compose screens, ViewModels, Retrofit API, Material 3 theme
+│   ├── app/src/test/java/.../      # JVM unit tests (ViewModels, DTO serialization, Markdown/CSV export)
+│   └── local.properties.example    # Template for local SDK path & production Firebase config
 ├── docs/
 │   ├── AGENTS.md                   # Multi-agent squad guide & collaboration workflows
 │   ├── DEPLOYMENT.md               # Portable Terraform, GitHub & Cloud Run deployment guide
+│   ├── MOBILE_DESIGN.md            # Android Material 3 design tokens & Stitch Canvas screen map
 │   ├── SPECIFICATION.md            # Detailed product & technical specification
-│   └── WORKFLOWS.md                # Agile squad scrum workflows & lifecycle guide
+│   └── WORKFLOWS.md                # Agile squad scrum & mobile workflows guide
 ├── infra/
 │   └── terraform/                  # Portable GCP IaC (Cloud Run, Firestore, Firebase, WIF)
 ├── scripts/
@@ -138,6 +149,8 @@ DailyCheckIn/
      ```bash
      cd frontend && npm run dev
      ```
+   - **Android Mobile App:**
+     See [`android/README.md`](android/README.md) for Android Studio / emulator setup, USB phone installation (`adb reverse`), `prodDebug` sideloading against Cloud Run, and Gradle test commands.
 
 ---
 
@@ -195,4 +208,8 @@ For the complete clone-to-deploy walkthrough covering Terraform IaC, GCS remote 
 
 ## Documentation
 
-For full details on data models, API schemas, Firestore structure, and workflow state machines, refer to the [Product & Technical Specification](docs/SPECIFICATION.md).
+- [Product & Technical Specification](docs/SPECIFICATION.md) — Data models, API schemas, Firestore structure, and workflow state machines
+- [Android Mobile App Guide](android/README.md) — Local emulator, USB phone install, `prodDebug` packaging, and Gradle tests
+- [Mobile Design System](docs/MOBILE_DESIGN.md) — Material 3 tokens and Stitch Canvas screen references
+- [Deployment Guide](docs/DEPLOYMENT.md) — Terraform IaC, GitHub Actions OIDC, and Cloud Run deployment
+- [Squad & Workflows](docs/WORKFLOWS.md) — 6-agent Scrum & Stitch design sync runbooks

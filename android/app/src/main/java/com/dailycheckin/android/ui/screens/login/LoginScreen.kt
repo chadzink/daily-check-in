@@ -248,7 +248,7 @@ fun LoginScreen(
                     }
                 }
 
-                if (BuildConfig.DEBUG) {
+                if (BuildConfig.SHOW_DEMO_BUTTON) {
                     Spacer(modifier = Modifier.height(2.dp))
                     OutlinedButton(
                         onClick = viewModel::fillDemoCredentials,
