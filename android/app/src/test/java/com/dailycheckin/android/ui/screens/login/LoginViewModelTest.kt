@@ -1,5 +1,6 @@
 package com.dailycheckin.android.ui.screens.login
 
+import com.dailycheckin.android.BuildConfig
 import com.dailycheckin.android.data.repository.AuthRepository
 import com.dailycheckin.android.data.repository.AuthUser
 import io.mockk.coEvery
@@ -43,8 +44,8 @@ class LoginViewModelTest {
     fun `fillDemoCredentials populates demo email and password`() {
         viewModel.fillDemoCredentials()
         val state = viewModel.uiState.value
-        assertEquals(LoginViewModel.DEMO_EMAIL, state.email)
-        assertEquals(LoginViewModel.DEMO_PASSWORD, state.password)
+        assertEquals(BuildConfig.DEMO_EMAIL, state.email)
+        assertEquals(BuildConfig.DEMO_PASSWORD, state.password)
         assertNull(state.errorMessage)
     }
 
@@ -60,8 +61,8 @@ class LoginViewModelTest {
     @Test
     fun `signIn succeeds and clears error and submitting state`() = runTest {
         coEvery {
-            authRepository.signIn(LoginViewModel.DEMO_EMAIL, LoginViewModel.DEMO_PASSWORD)
-        } returns Result.success(AuthUser(uid = "user-1", email = LoginViewModel.DEMO_EMAIL))
+            authRepository.signIn(BuildConfig.DEMO_EMAIL, BuildConfig.DEMO_PASSWORD)
+        } returns Result.success(AuthUser(uid = "user-1", email = BuildConfig.DEMO_EMAIL))
 
         viewModel.fillDemoCredentials()
         viewModel.signIn()
@@ -71,7 +72,7 @@ class LoginViewModelTest {
         assertFalse(state.isSubmitting)
         assertNull(state.errorMessage)
         coVerify(exactly = 1) {
-            authRepository.signIn(LoginViewModel.DEMO_EMAIL, LoginViewModel.DEMO_PASSWORD)
+            authRepository.signIn(BuildConfig.DEMO_EMAIL, BuildConfig.DEMO_PASSWORD)
         }
     }
 

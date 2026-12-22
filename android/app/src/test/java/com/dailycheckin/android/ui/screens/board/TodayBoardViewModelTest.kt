@@ -1,7 +1,7 @@
 package com.dailycheckin.android.ui.screens.board
 
 import com.dailycheckin.android.data.local.CollapsedRowsState
-import com.dailycheckin.android.data.local.UiPreferences
+import com.dailycheckin.android.data.local.UiPreferencesRepository
 import com.dailycheckin.android.data.remote.dto.DaySessionDto
 import com.dailycheckin.android.data.remote.dto.DaySessionWithTasksDto
 import com.dailycheckin.android.data.remote.dto.DayStatus
@@ -37,7 +37,7 @@ class TodayBoardViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var boardRepository: BoardRepository
-    private lateinit var uiPreferences: UiPreferences
+    private lateinit var uiPreferences: UiPreferencesRepository
     private lateinit var authRepository: AuthRepository
     private val collapsedFlow = MutableStateFlow(CollapsedRowsState())
 

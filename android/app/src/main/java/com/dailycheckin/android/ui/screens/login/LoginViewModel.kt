@@ -2,6 +2,7 @@ package com.dailycheckin.android.ui.screens.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dailycheckin.android.BuildConfig
 import com.dailycheckin.android.data.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,10 +41,11 @@ class LoginViewModel @Inject constructor(
     }
 
     fun fillDemoCredentials() {
+        if (!BuildConfig.SHOW_DEMO_BUTTON) return
         _uiState.update {
             it.copy(
-                email = DEMO_EMAIL,
-                password = DEMO_PASSWORD,
+                email = BuildConfig.DEMO_EMAIL,
+                password = BuildConfig.DEMO_PASSWORD,
                 errorMessage = null
             )
         }
@@ -70,10 +72,5 @@ class LoginViewModel @Inject constructor(
                 _uiState.update { it.copy(isSubmitting = false, errorMessage = null) }
             }
         }
-    }
-
-    companion object {
-        const val DEMO_EMAIL = "demo@dailycheckin.com"
-        const val DEMO_PASSWORD = "Password123!"
     }
 }

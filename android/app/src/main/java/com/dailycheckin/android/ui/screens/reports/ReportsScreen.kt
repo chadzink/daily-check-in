@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -163,7 +164,7 @@ fun ReportsScreen(
                             .weight(1f)
                             .height(48.dp)
                             .clip(CircleShape)
-                            .clickable(role = Role.RadioButton) { viewModel.selectRange(range) },
+                            .selectable(selected = selected, role = Role.RadioButton) { viewModel.selectRange(range) },
                         shape = CircleShape,
                         color = if (selected) BrandIndigo else MidnightSurface,
                         border = BorderStroke(1.dp, if (selected) BrandIndigo else SurfaceElevated)

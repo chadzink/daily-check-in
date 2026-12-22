@@ -3,7 +3,7 @@ package com.dailycheckin.android.ui.screens.board
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dailycheckin.android.data.local.CollapsedRowsState
-import com.dailycheckin.android.data.local.UiPreferences
+import com.dailycheckin.android.data.local.UiPreferencesRepository
 import com.dailycheckin.android.data.remote.dto.DaySessionDto
 import com.dailycheckin.android.data.remote.dto.DayStatus
 import com.dailycheckin.android.data.remote.dto.DayTaskWithDetailsDto
@@ -48,7 +48,7 @@ data class TodayBoardUiState(
 @HiltViewModel
 class TodayBoardViewModel @Inject constructor(
     private val boardRepository: BoardRepository,
-    private val uiPreferences: UiPreferences,
+    private val uiPreferences: UiPreferencesRepository,
     private val authRepository: AuthRepository
 ) : ViewModel() {
 

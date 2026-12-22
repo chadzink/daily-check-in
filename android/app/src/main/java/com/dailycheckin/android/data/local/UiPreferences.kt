@@ -15,11 +15,16 @@ data class CollapsedRowsState(
     val yesterdayCollapsed: Boolean = true
 )
 
+interface UiPreferencesRepository {
+    val collapsedRows: Flow<CollapsedRowsState>
+    suspend fun toggleRowCollapsed(rowKey: String)
+}
+
 @Singleton
 class UiPreferences @Inject constructor(
     private val dataStore: DataStore<Preferences>
-) {
-    val collapsedRows: Flow<CollapsedRowsState> = dataStore.data.map { prefs ->
+) : UiPreferencesRepository {
+    override val collapsedRows: Flow<CollapsedRowsState> = dataStore.data.map { prefs ->
         CollapsedRowsState(
             todayCollapsed = prefs[KEY_TODAY_COLLAPSED] ?: false,
             blockedCollapsed = prefs[KEY_BLOCKED_COLLAPSED] ?: false,
@@ -27,7 +32,7 @@ class UiPreferences @Inject constructor(
         )
     }
 
-    suspend fun toggleRowCollapsed(rowKey: String) {
+    override suspend fun toggleRowCollapsed(rowKey: String) {
         val key = when (rowKey) {
             ROW_TODAY -> KEY_TODAY_COLLAPSED
             ROW_BLOCKED -> KEY_BLOCKED_COLLAPSED

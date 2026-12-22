@@ -49,6 +49,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -402,6 +405,11 @@ private fun MonthCalendarCard(
                                 val iso = cellDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
                                 val summary = summaries[iso]
                                 val isSelected = cellDate == selectedDate
+                                val statusLabel = buildString {
+                                    append(iso)
+                                    if (summary?.hasCheckIn == true) append(", checked in")
+                                    if (summary?.hasCheckOut == true) append(", checked out")
+                                }
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
@@ -411,6 +419,10 @@ private fun MonthCalendarCard(
                                         .background(
                                             if (isSelected) BrandIndigo else DeepSlateCanvas.copy(alpha = 0.45f)
                                         )
+                                        .semantics {
+                                            selected = isSelected
+                                            contentDescription = statusLabel
+                                        }
                                         .clickable(role = Role.Button) { onSelectDate(cellDate) },
                                     contentAlignment = Alignment.Center
                                 ) {

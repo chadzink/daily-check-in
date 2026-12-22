@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -524,7 +525,8 @@ fun TaskDetailBottomSheet(
 
     if (showDatePicker) {
         val tomorrowUtcMillis = remember(todayIsoDate) {
-            val today = runCatching { LocalDate.parse(todayIsoDate) }.getOrDefault(LocalDate.now())
+            val today = runCatching { LocalDate.parse(todayIsoDate) }
+                .getOrDefault(LocalDate.now(java.time.ZoneId.systemDefault()))
             today.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
         }
         val datePickerState = rememberDatePickerState(
@@ -659,7 +661,12 @@ private fun SubtaskRowItem(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .clickable(enabled = enabled, role = Role.Checkbox, onClick = onToggle),
+                    .toggleable(
+                        value = subtask.isCompleted,
+                        enabled = enabled,
+                        role = Role.Checkbox,
+                        onValueChange = { onToggle() }
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Box(

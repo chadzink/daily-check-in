@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -320,9 +322,13 @@ fun MorningCheckInScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(12.dp))
-                                        .clickable(role = Role.Checkbox) {
-                                            viewModel.toggleBacklogSelection(task.id)
-                                        },
+                                        .toggleable(
+                                            value = isSelected,
+                                            role = Role.Checkbox,
+                                            onValueChange = {
+                                                viewModel.toggleBacklogSelection(task.id)
+                                            }
+                                        ),
                                     shape = RoundedCornerShape(12.dp),
                                     color = if (isSelected) BrandIndigo.copy(alpha = 0.14f) else MidnightSurface,
                                     border = BorderStroke(
@@ -577,7 +583,7 @@ private fun ActionChipButton(
         modifier = modifier
             .height(48.dp)
             .clip(RoundedCornerShape(10.dp))
-            .clickable(role = Role.RadioButton, onClick = onClick),
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         shape = RoundedCornerShape(10.dp),
         color = if (selected) accent.copy(alpha = 0.2f) else SurfaceContainer.copy(alpha = 0.5f),
         border = BorderStroke(1.dp, if (selected) accent else SurfaceElevated)

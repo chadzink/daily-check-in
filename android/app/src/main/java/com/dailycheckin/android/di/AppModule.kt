@@ -5,6 +5,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.dailycheckin.android.BuildConfig
+import com.dailycheckin.android.data.local.UiPreferences
+import com.dailycheckin.android.data.local.UiPreferencesRepository
 import com.dailycheckin.android.data.remote.AuthInterceptor
 import com.dailycheckin.android.data.remote.DailyCheckInApi
 import com.dailycheckin.android.data.repository.AuthRepository
@@ -100,4 +102,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindBoardRepository(impl: NetworkBoardRepository): BoardRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindUiPreferencesRepository(impl: UiPreferences): UiPreferencesRepository
 }
