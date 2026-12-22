@@ -129,7 +129,7 @@ fun ReportsScreen(
                             context.startActivity(Intent.createChooser(intent, "Export CSV"))
                         },
                         enabled = state.items.isNotEmpty(),
-                        modifier = Modifier.height(40.dp),
+                        modifier = Modifier.height(48.dp),
                         shape = RoundedCornerShape(10.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         border = BorderStroke(1.dp, Emerald.copy(alpha = 0.4f)),
@@ -161,7 +161,7 @@ fun ReportsScreen(
                     Surface(
                         modifier = Modifier
                             .weight(1f)
-                            .height(40.dp)
+                            .height(48.dp)
                             .clip(CircleShape)
                             .clickable(role = Role.RadioButton) { viewModel.selectRange(range) },
                         shape = CircleShape,

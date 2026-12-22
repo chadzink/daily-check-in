@@ -114,10 +114,24 @@ class TodayBoardViewModelTest {
         assertTrue(viewModel.uiState.value.isReadOnly)
         viewModel.toggleTaskCompletion(sampleTask)
         viewModel.openQuickAdd()
+        viewModel.openTaskDetail(sampleTask)
+        viewModel.saveTaskDetail("Updated title", "Updated desc", emptyList())
+        viewModel.rescheduleTask("2026-12-25")
+        viewModel.blockSelectedTask("Waiting on API")
+        viewModel.unblockSelectedTask()
+        viewModel.demoteSelectedTask()
+        viewModel.archiveSelectedTask()
         advanceUntilIdle()
 
         assertFalse(viewModel.uiState.value.isQuickAddOpen)
+        assertTrue(viewModel.uiState.value.selectedDetail?.isReadOnly == true)
         coVerify(exactly = 0) { boardRepository.toggleTaskCompletion(any(), any(), any()) }
+        coVerify(exactly = 0) { boardRepository.updateTask(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { boardRepository.moveTaskToDate(any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { boardRepository.blockDayTask(any(), any(), any()) }
+        coVerify(exactly = 0) { boardRepository.unblockDayTask(any(), any()) }
+        coVerify(exactly = 0) { boardRepository.demoteDayTask(any(), any()) }
+        coVerify(exactly = 0) { boardRepository.archiveTask(any()) }
         job.cancel()
     }
 
@@ -126,9 +140,6 @@ class TodayBoardViewModelTest {
         coEvery {
             boardRepository.createTodayTask(any(), "Ship M1", any())
         } returns Result.success(TaskDto(id = "task-2", title = "Ship M1"))
-        coEvery {
-            boardRepository.toggleTaskCompletion(any(), any(), any())
-        } returns Result.success(DayTaskDto(id = "dt-1", isCompleted = true))
 
         val viewModel = TodayBoardViewModel(boardRepository, uiPreferences, authRepository)
         val job = launch { viewModel.uiState.collect() }
@@ -140,7 +151,7 @@ class TodayBoardViewModelTest {
 
         assertFalse(viewModel.uiState.value.isQuickAddOpen)
         coVerify(exactly = 1) { boardRepository.createTodayTask(any(), "Ship M1", "") }
-        coVerify(atLeast = 2) { boardRepository.getDaySession(any()) }
+        coVerify(exactly = 2) { boardRepository.getDaySession(any()) }
         job.cancel()
     }
 

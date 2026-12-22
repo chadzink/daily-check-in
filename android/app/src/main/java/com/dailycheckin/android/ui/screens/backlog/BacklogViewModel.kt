@@ -134,7 +134,7 @@ class BacklogViewModel @Inject constructor(
         }
     }
 
-    fun pullToToday(taskId: String) {
+    fun pullToToday(taskId: String, onSuccess: () -> Unit = {}) {
         val state = _uiState.value
         if (state.isPullDisabled || state.pullingTaskIds.contains(taskId)) return
 
@@ -152,6 +152,7 @@ class BacklogViewModel @Inject constructor(
                         selectedDetail = if (it.selectedDetail?.taskId == taskId) null else it.selectedDetail
                     )
                 }
+                onSuccess()
             }.onFailure { err ->
                 _uiState.update {
                     it.copy(

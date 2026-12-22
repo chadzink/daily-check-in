@@ -1,5 +1,6 @@
 package com.dailycheckin.android.ui.screens.checkin
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -90,6 +92,10 @@ fun MorningCheckInScreen(
         }
     }
 
+    BackHandler(enabled = state.step > 1) {
+        viewModel.previousStep()
+    }
+
     val stepTitle = when (state.step) {
         1 -> "Step 1 of 3 · Review & Rollover"
         2 -> "Step 2 of 3 · Pull from Backlog"
@@ -97,6 +103,7 @@ fun MorningCheckInScreen(
     }
 
     Scaffold(
+        modifier = Modifier.imePadding(),
         containerColor = DeepSlateCanvas,
         topBar = {
             Surface(
@@ -568,7 +575,7 @@ private fun ActionChipButton(
 ) {
     Surface(
         modifier = modifier
-            .height(40.dp)
+            .height(48.dp)
             .clip(RoundedCornerShape(10.dp))
             .clickable(role = Role.RadioButton, onClick = onClick),
         shape = RoundedCornerShape(10.dp),

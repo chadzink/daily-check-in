@@ -7,6 +7,7 @@ import com.dailycheckin.android.data.remote.dto.DayStatus
 import com.dailycheckin.android.data.repository.BoardRepository
 import com.dailycheckin.android.util.CsvFormatter
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,6 +49,8 @@ class ReportsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ReportsUiState())
     val uiState: StateFlow<ReportsUiState> = _uiState.asStateFlow()
 
+    private var reportJob: Job? = null
+
     init {
         selectRange(ReportRange.LAST_7_DAYS)
     }
@@ -62,7 +65,8 @@ class ReportsViewModel @Inject constructor(
         val startStr = start.format(DateTimeFormatter.ISO_LOCAL_DATE)
         val endStr = today.format(DateTimeFormatter.ISO_LOCAL_DATE)
 
-        viewModelScope.launch {
+        reportJob?.cancel()
+        reportJob = viewModelScope.launch {
             _uiState.update {
                 it.copy(
                     selectedRange = range,

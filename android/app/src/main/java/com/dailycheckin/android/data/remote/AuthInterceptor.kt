@@ -4,6 +4,7 @@ import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.FirebaseAuth
 import okhttp3.Interceptor
 import okhttp3.Response
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,7 +22,7 @@ class AuthInterceptor @Inject constructor(
         val currentUser = firebaseAuth.currentUser ?: return chain.proceed(original)
 
         val token = try {
-            Tasks.await(currentUser.getIdToken(false)).token
+            Tasks.await(currentUser.getIdToken(false), TOKEN_TIMEOUT_SECONDS, TimeUnit.SECONDS).token
         } catch (e: Exception) {
             val message = e.message.orEmpty()
             if (isInvalidTokenMessage(message)) {
@@ -45,6 +46,7 @@ class AuthInterceptor @Inject constructor(
     }
 
     companion object {
+        private const val TOKEN_TIMEOUT_SECONDS = 10L
         private val INVALID_TOKEN_MARKERS = listOf(
             "INVALID_REFRESH_TOKEN",
             "TOKEN_EXPIRED",

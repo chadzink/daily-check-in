@@ -278,8 +278,7 @@ fun BacklogScreen(
                                 isPullDisabled = state.isPullDisabled,
                                 onClick = { viewModel.openTaskDetail(task) },
                                 onPullToToday = {
-                                    viewModel.pullToToday(task.id)
-                                    onBoardMutated()
+                                    viewModel.pullToToday(task.id, onSuccess = onBoardMutated)
                                 }
                             )
                         }
@@ -307,8 +306,7 @@ fun BacklogScreen(
             onReschedule = viewModel::rescheduleTask,
             onPullToToday = if (!state.isPullDisabled) {
                 {
-                    viewModel.pullToToday(target.taskId)
-                    onBoardMutated()
+                    viewModel.pullToToday(target.taskId, onSuccess = onBoardMutated)
                 }
             } else {
                 null
@@ -410,7 +408,7 @@ private fun BacklogTaskCard(
                 OutlinedButton(
                     onClick = onPullToToday,
                     enabled = !isPullDisabled && !isPulling,
-                    modifier = Modifier.height(40.dp),
+                    modifier = Modifier.height(48.dp),
                     shape = RoundedCornerShape(10.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     border = BorderStroke(1.dp, SkyElectric.copy(alpha = 0.45f)),

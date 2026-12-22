@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -79,6 +80,7 @@ fun EveningCheckOutScreen(
     }
 
     Scaffold(
+        modifier = Modifier.imePadding(),
         containerColor = DeepSlateCanvas,
         topBar = {
             Surface(
@@ -108,7 +110,7 @@ fun EveningCheckOutScreen(
                             Text(
                                 text = "Wrap Up Today & Reflect",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = IndigoBright
+                                color = SkyLight
                             )
                         }
                     }
@@ -384,7 +386,7 @@ private fun DispositionChip(
 ) {
     Surface(
         modifier = modifier
-            .height(40.dp)
+            .height(48.dp)
             .clip(RoundedCornerShape(10.dp))
             .clickable(role = Role.RadioButton, onClick = onClick),
         shape = RoundedCornerShape(10.dp),

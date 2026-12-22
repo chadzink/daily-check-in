@@ -56,7 +56,7 @@ object NetworkAndStorageModule {
             .readTimeout(20, TimeUnit.SECONDS)
             .writeTimeout(20, TimeUnit.SECONDS)
 
-        if (BuildConfig.DEBUG) {
+        if (BuildConfig.ENABLE_HTTP_LOGGING) {
             val logging = HttpLoggingInterceptor().apply {
                 level = HttpLoggingInterceptor.Level.BASIC
             }

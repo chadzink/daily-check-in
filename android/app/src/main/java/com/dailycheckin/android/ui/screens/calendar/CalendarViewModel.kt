@@ -7,6 +7,7 @@ import com.dailycheckin.android.data.remote.dto.DaySummaryDto
 import com.dailycheckin.android.data.repository.BoardRepository
 import com.dailycheckin.android.util.StandupFormatter
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,6 +37,9 @@ class CalendarViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(CalendarUiState())
     val uiState: StateFlow<CalendarUiState> = _uiState.asStateFlow()
+
+    private var monthJob: Job? = null
+    private var dayJob: Job? = null
 
     init {
         loadMonth(_uiState.value.currentMonth)
@@ -67,7 +71,8 @@ class CalendarViewModel @Inject constructor(
 
     private fun loadMonth(month: YearMonth) {
         val monthStr = month.format(DateTimeFormatter.ofPattern("yyyy-MM"))
-        viewModelScope.launch {
+        monthJob?.cancel()
+        monthJob = viewModelScope.launch {
             _uiState.update { it.copy(currentMonth = month, isLoadingMonth = true, errorMessage = null) }
             boardRepository.getCalendarSummary(monthStr)
                 .onSuccess { summary ->
@@ -91,7 +96,8 @@ class CalendarViewModel @Inject constructor(
 
     private fun loadDay(date: LocalDate) {
         val isoDate = date.format(DateTimeFormatter.ISO_LOCAL_DATE)
-        viewModelScope.launch {
+        dayJob?.cancel()
+        dayJob = viewModelScope.launch {
             _uiState.update { it.copy(selectedDate = date, isLoadingDay = true) }
             boardRepository.getDaySession(isoDate)
                 .onSuccess { data ->

@@ -1,6 +1,7 @@
 package com.dailycheckin.android.data.repository
 
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -34,10 +35,14 @@ class FirebaseAuthRepository @Inject constructor(
     }
 
     override suspend fun signIn(email: String, password: String): Result<AuthUser> {
-        return runCatching {
+        return try {
             val result = firebaseAuth.signInWithEmailAndPassword(email.trim(), password).await()
             val user = result.user ?: error("Authentication succeeded but no user was returned.")
-            AuthUser(uid = user.uid, email = user.email)
+            Result.success(AuthUser(uid = user.uid, email = user.email))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Result.failure(e)
         }
     }
 

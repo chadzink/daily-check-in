@@ -174,7 +174,7 @@ fun TaskDetailBottomSheet(
                         color = SurfaceContainer,
                         border = BorderStroke(1.dp, SurfaceElevated),
                         modifier = Modifier
-                            .heightIn(min = 40.dp)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .clickable(role = Role.Button) { showDatePicker = true }
                     ) {
@@ -329,7 +329,7 @@ fun TaskDetailBottomSheet(
                             Icon(
                                 imageVector = Icons.Filled.Add,
                                 contentDescription = "Add subtask",
-                                tint = PureWhite
+                                tint = if (newSubtaskTitle.isNotBlank()) PureWhite else MutedSlate
                             )
                         }
                     }

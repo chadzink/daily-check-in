@@ -523,7 +523,7 @@ private fun SessionStatusBar(
                         onClick = onStartCheckIn,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(44.dp),
+                            .height(48.dp),
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = BrandIndigo,
@@ -546,7 +546,7 @@ private fun SessionStatusBar(
                         onClick = onStartCheckOut,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(44.dp),
+                            .height(48.dp),
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = SurfaceContainer,

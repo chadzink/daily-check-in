@@ -191,7 +191,7 @@ fun CalendarScreen(
                                 onClick = { onLoadDateOnBoard(selectedIso) },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(46.dp),
+                                    .height(48.dp),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = BrandIndigo,

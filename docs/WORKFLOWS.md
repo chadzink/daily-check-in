@@ -248,7 +248,7 @@ flowchart TD
 | **Milestone Roadmap** | `plans/ROADMAP.md` | `@product-owner` |
 | **Feature Plans & Scenarios** | `plans/PLAN-<feature-name>.md` | `@product-owner` |
 | **Mobile Design System & Stitch Map** | `docs/MOBILE_DESIGN.md` | `@ui-designer` |
-| **Workflow Runbooks & Skills** | `.agents/skills/scrum-*/SKILL.md`, `.agents/skills/mobile-stitch-sync/SKILL.md` | Squad |
+| **Workflow Runbooks & Skills** | `.agents/skills/scrum-*/SKILL.md`, `.agents/skills/mobile-stitch-sync/SKILL.md`, `.agents/skills/mobile-code-review/SKILL.md` | Squad |
 | **Workflow Documentation** | `docs/WORKFLOWS.md`, `.agents/workflows/` | Squad |
 | **Sign-Off QA Reports** | `test-reports/QA-REPORT-<feature>-<date>.md` | `@tester` |
 | **Raw Test Logs & Evidence** | `test-results/` & `test-results/screenshots/` | `@tester` |

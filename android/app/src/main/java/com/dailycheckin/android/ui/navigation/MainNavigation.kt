@@ -1,6 +1,7 @@
 package com.dailycheckin.android.ui.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -156,7 +157,7 @@ private fun MainAppShell() {
                             icon = {
                                 Icon(
                                     imageVector = destination.icon,
-                                    contentDescription = destination.label
+                                    contentDescription = null
                                 )
                             },
                             label = {
@@ -181,7 +182,9 @@ private fun MainAppShell() {
         NavHost(
             navController = navController,
             startDestination = MainDestination.BOARD.route,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
         ) {
             composable(MainDestination.BOARD.route) {
                 TodayBoardScreen(

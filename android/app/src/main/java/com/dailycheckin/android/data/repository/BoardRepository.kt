@@ -17,6 +17,7 @@ import com.dailycheckin.android.data.remote.dto.SubtaskDto
 import com.dailycheckin.android.data.remote.dto.TaskDto
 import com.dailycheckin.android.data.remote.dto.UpdateDayTaskRequestDto
 import com.dailycheckin.android.data.remote.dto.UpdateTaskRequestDto
+import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -78,8 +79,18 @@ class NetworkBoardRepository @Inject constructor(
     private val api: DailyCheckInApi
 ) : BoardRepository {
 
+    private suspend inline fun <T> safeCall(block: () -> T): Result<T> {
+        return try {
+            Result.success(block())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Result.failure(e)
+        }
+    }
+
     override suspend fun getDaySession(date: String): Result<DaySessionWithTasksDto> {
-        return runCatching { api.getDaySession(date) }
+        return safeCall { api.getDaySession(date) }
     }
 
     override suspend fun toggleTaskCompletion(
@@ -87,7 +98,7 @@ class NetworkBoardRepository @Inject constructor(
         dayTaskId: String,
         isCompleted: Boolean
     ): Result<DayTaskDto> {
-        return runCatching {
+        return safeCall {
             api.updateDayTask(
                 date = date,
                 dayTaskId = dayTaskId,
@@ -101,7 +112,7 @@ class NetworkBoardRepository @Inject constructor(
         title: String,
         description: String
     ): Result<TaskDto> {
-        return runCatching {
+        return safeCall {
             api.createTask(
                 CreateTaskRequestDto(
                     title = title.trim(),
@@ -114,11 +125,11 @@ class NetworkBoardRepository @Inject constructor(
     }
 
     override suspend fun getBacklog(today: String): Result<List<TaskDto>> {
-        return runCatching { api.getBacklog(today).tasks }
+        return safeCall { api.getBacklog(today).tasks }
     }
 
     override suspend fun createBacklogTask(title: String, description: String): Result<TaskDto> {
-        return runCatching {
+        return safeCall {
             api.createBacklogTask(
                 CreateTaskRequestDto(
                     title = title.trim(),
@@ -133,7 +144,7 @@ class NetworkBoardRepository @Inject constructor(
         taskId: String,
         today: String
     ): Result<DayTaskDto> {
-        return runCatching {
+        return safeCall {
             api.pullBacklogTask(
                 date = date,
                 request = PullDayTaskRequestDto(
@@ -146,7 +157,7 @@ class NetworkBoardRepository @Inject constructor(
     }
 
     override suspend fun reorderBacklog(orderedTaskIds: List<String>): Result<Unit> {
-        return runCatching {
+        return safeCall {
             val res = api.reorderBacklog(ReorderBacklogRequestDto(orderedTaskIds))
             if (!res.isSuccessful) error("Failed to reorder backlog (${res.code()})")
         }
@@ -158,7 +169,7 @@ class NetworkBoardRepository @Inject constructor(
         description: String?,
         subtasks: List<SubtaskDto>?
     ): Result<TaskDto> {
-        return runCatching {
+        return safeCall {
             api.updateTask(
                 taskId = taskId,
                 request = UpdateTaskRequestDto(
@@ -177,7 +188,7 @@ class NetworkBoardRepository @Inject constructor(
         dayTaskId: String?,
         todayDate: String
     ): Result<DayTaskDto> {
-        return runCatching {
+        return safeCall {
             api.moveTaskToDate(
                 taskId = taskId,
                 request = MoveTaskToDateRequestDto(
@@ -195,7 +206,7 @@ class NetworkBoardRepository @Inject constructor(
         dayTaskId: String,
         blockerReason: String
     ): Result<DayTaskDto> {
-        return runCatching {
+        return safeCall {
             api.updateDayTask(
                 date = date,
                 dayTaskId = dayTaskId,
@@ -208,7 +219,7 @@ class NetworkBoardRepository @Inject constructor(
     }
 
     override suspend fun unblockDayTask(date: String, dayTaskId: String): Result<DayTaskDto> {
-        return runCatching {
+        return safeCall {
             api.updateDayTask(
                 date = date,
                 dayTaskId = dayTaskId,
@@ -221,45 +232,45 @@ class NetworkBoardRepository @Inject constructor(
     }
 
     override suspend fun demoteDayTask(date: String, dayTaskId: String): Result<Unit> {
-        return runCatching {
+        return safeCall {
             val res = api.demoteDayTask(date, dayTaskId)
             if (!res.isSuccessful) error("Failed to move task to backlog (${res.code()})")
         }
     }
 
     override suspend fun archiveTask(taskId: String): Result<Unit> {
-        return runCatching {
+        return safeCall {
             val res = api.archiveTask(taskId)
             if (!res.isSuccessful) error("Failed to archive task (${res.code()})")
         }
     }
 
     override suspend fun getCheckInContext(date: String): Result<CheckInContextResponseDto> {
-        return runCatching { api.getCheckInContext(date) }
+        return safeCall { api.getCheckInContext(date) }
     }
 
     override suspend fun executeCheckIn(
         date: String,
         request: ExecuteCheckInRequestDto
     ): Result<DaySessionWithTasksDto> {
-        return runCatching { api.executeCheckIn(date, request) }
+        return safeCall { api.executeCheckIn(date, request) }
     }
 
     override suspend fun executeCheckOut(
         date: String,
         request: ExecuteCheckOutRequestDto
     ): Result<DaySessionWithTasksDto> {
-        return runCatching { api.executeCheckOut(date, request) }
+        return safeCall { api.executeCheckOut(date, request) }
     }
 
     override suspend fun getCalendarSummary(month: String): Result<CalendarSummaryResponseDto> {
-        return runCatching { api.getCalendarSummary(month) }
+        return safeCall { api.getCalendarSummary(month) }
     }
 
     override suspend fun getCompletedTasksReport(
         start: String,
         end: String
     ): Result<CompletedTasksReportResponseDto> {
-        return runCatching { api.getCompletedTasksReport(start, end) }
+        return safeCall { api.getCompletedTasksReport(start, end) }
     }
 }

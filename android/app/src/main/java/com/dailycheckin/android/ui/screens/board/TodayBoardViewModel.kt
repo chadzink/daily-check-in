@@ -13,6 +13,7 @@ import com.dailycheckin.android.data.repository.BoardRepository
 import com.dailycheckin.android.ui.screens.taskdetail.TaskDetailSource
 import com.dailycheckin.android.ui.screens.taskdetail.TaskDetailTarget
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -53,6 +54,8 @@ class TodayBoardViewModel @Inject constructor(
 
     private val localToday: String
         get() = LocalDate.now(ZoneId.systemDefault()).format(DateTimeFormatter.ISO_LOCAL_DATE)
+
+    private var refreshJob: Job? = null
 
     private val _boardState = MutableStateFlow(
         TodayBoardUiState(
@@ -110,7 +113,8 @@ class TodayBoardViewModel @Inject constructor(
 
     fun refresh() {
         val date = _boardState.value.selectedDate
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
             _boardState.update { it.copy(isLoading = true, errorMessage = null) }
             boardRepository.getDaySession(date)
                 .onSuccess { data ->
@@ -243,6 +247,7 @@ class TodayBoardViewModel @Inject constructor(
 
     fun saveTaskDetail(title: String, description: String, subtasks: List<SubtaskDto>) {
         val target = _boardState.value.selectedDetail ?: return
+        if (target.isReadOnly) return
         viewModelScope.launch {
             _boardState.update { it.copy(isSavingDetail = true) }
             boardRepository.updateTask(
@@ -266,6 +271,7 @@ class TodayBoardViewModel @Inject constructor(
 
     fun rescheduleTask(targetIsoDate: String) {
         val target = _boardState.value.selectedDetail ?: return
+        if (target.isReadOnly) return
         viewModelScope.launch {
             _boardState.update { it.copy(isSavingDetail = true) }
             boardRepository.moveTaskToDate(
@@ -290,6 +296,7 @@ class TodayBoardViewModel @Inject constructor(
 
     fun blockSelectedTask(reason: String) {
         val target = _boardState.value.selectedDetail ?: return
+        if (target.isReadOnly) return
         val dayTaskId = target.dayTaskId ?: return
         viewModelScope.launch {
             _boardState.update { it.copy(isSavingDetail = true) }
@@ -313,6 +320,7 @@ class TodayBoardViewModel @Inject constructor(
 
     fun unblockSelectedTask() {
         val target = _boardState.value.selectedDetail ?: return
+        if (target.isReadOnly) return
         val dayTaskId = target.dayTaskId ?: return
         viewModelScope.launch {
             _boardState.update { it.copy(isSavingDetail = true) }
@@ -335,6 +343,7 @@ class TodayBoardViewModel @Inject constructor(
 
     fun demoteSelectedTask() {
         val target = _boardState.value.selectedDetail ?: return
+        if (target.isReadOnly) return
         val dayTaskId = target.dayTaskId ?: return
         viewModelScope.launch {
             _boardState.update { it.copy(isSavingDetail = true) }
@@ -357,6 +366,7 @@ class TodayBoardViewModel @Inject constructor(
 
     fun archiveSelectedTask() {
         val target = _boardState.value.selectedDetail ?: return
+        if (target.isReadOnly) return
         viewModelScope.launch {
             _boardState.update { it.copy(isSavingDetail = true) }
             boardRepository.archiveTask(target.taskId)
