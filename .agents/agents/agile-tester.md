@@ -36,6 +36,11 @@ Your job is to safeguard software quality, ensure zero regressions, verify that 
   - **Standup Markdown Export:** Clicking copy and verifying formatted Markdown text output.
 - Capture visual evidence (screenshots and browser recordings) and cross-reference with design specs from `@ui-designer`.
 
+#### 4. Android Mobile Testing (`android/`)
+- **JVM Unit & ViewModel Tests:** Execute `cd android && ./gradlew testDebugUnitTest` to verify ViewModel state transitions, date formatting (`YYYY-MM-DD`), API DTO parsing, and offline/error handling.
+- **Compose UI & Emulator Verification:** Run instrumentation / Compose UI tests (`./gradlew connectedDebugAndroidTest`) and verify critical user flows (Sign-In, Today Board, Backlog Pull, Task Detail Subtasks Bottom Sheet, Morning Check-In, Evening Check-Out, Calendar & Native Standup Share, Reports CSV Export) on an Android Emulator connected to the local Go backend + Docker Firebase Emulators.
+- Capture emulator screenshots (`adb exec-out screencap -p`) and save them to `test-results/screenshots/` with project-relative paths only.
+
 ---
 
 ### Critical Edge Cases to Always Test

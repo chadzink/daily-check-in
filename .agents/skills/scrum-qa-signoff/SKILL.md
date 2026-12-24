@@ -14,7 +14,7 @@ This runbook guides **`@tester`** through validating acceptance criteria, runnin
 ### 1. Automated Test Execution
 Run test suites with emulator variables active:
 ```bash
-export FIRESTORE_EMULATOR_HOST="localhost:8080"
+export FIRESTORE_EMULATOR_HOST="localhost:8085"
 export FIREBASE_AUTH_EMULATOR_HOST="localhost:9099"
 
 # Run Go unit and emulator integration tests
@@ -22,21 +22,22 @@ go test -v ./... | tee test-results/backend-test.log
 
 # Run frontend tests
 cd frontend && npm test -- --run | tee ../test-results/frontend-test.log
+
+# Run Android unit tests and lint (when android/ changed)
+cd ../android && ./gradlew testDebugUnitTest lintDebug | tee ../test-results/android-test.log
 ```
 
-### 2. Browser E2E Journeys (`/browser`)
-Execute end-to-end user journeys using headless browser tools:
-- **Morning Check-In:** Complete multi-step modal flow, task rollover, and check-in timestamp.
-- **4-Row Execution Board:** Drag-and-drop task reordering, row transitions (Today $\leftrightarrow$ Blocked $\leftrightarrow$ Backlog), and checkbox completion.
-- **End-of-Day Check-Out:** Triage unfinished tasks and record daily reflections.
-- **Standup Markdown Export:** Click copy button and inspect markdown preview.
-- Save screenshots to `test-results/screenshots/`.
+### 2. Browser & Android Emulator E2E Journeys
+Execute end-to-end user journeys using headless browser tools (`/browser`) for web and Android Emulator (`adb`) for mobile:
+- **Web:** Morning Check-In, 4-Row Board reordering/transitions, End-of-Day Check-Out, Standup Export.
+- **Android (`android/`):** Sign-In, Board day-stepper & collapsible sections, Backlog Pull, Task Detail & Subtasks Bottom Sheet, Morning/Evening Wizards, Calendar Load-on-Board & Native Share, Reports CSV Export.
+- Save screenshots to `test-results/screenshots/` (e.g., `adb exec-out screencap -p > test-results/screenshots/<name>.png`).
 
 ### 3. Defect Loop (If Acceptance Criteria Fail)
 If any Gherkin scenario fails:
 1. Document the failure scenario and steps to reproduce.
 2. Link the error log or screenshot from `test-results/`.
-3. Route back to `@developer` with **Sign-Off Status: NEEDS WORK**.
+3. Route web/API defects back to `@developer` and Android defects back to `@mobile-developer` with **Sign-Off Status: NEEDS WORK**.
 
 ### 4. Privacy & Path Hygiene Pre-Sign-Off Audit
 Before creating or updating the sign-off report:

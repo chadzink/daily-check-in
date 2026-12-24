@@ -19,11 +19,13 @@ This runbook guides **`@product-owner`**, with input from **`@ui-designer`** and
 
 ### 1. Scope Boundary & Vertical Slicing
 - Identify the core user value. Prevent enterprise feature creep (e.g. single-user ritual workflow before multi-tenancy).
-- Decompose into vertical slices: Backend API $\rightarrow$ Frontend State $\rightarrow$ UI Polish $\rightarrow$ E2E Validation.
+- Decompose into vertical slices: Backend API $\rightarrow$ Web Frontend $\rightarrow$ Native Android (`android/`) $\rightarrow$ E2E & Emulator Validation.
+- Explicitly declare Web vs. Android parity (or planned deferral) and ensure Go `/api/*` changes remain additive/backward-compatible for mobile clients.
 
 ### 2. Collaborate with `@ui-designer`
-- Identify required UI components: 4-row execution board, top-left calendar widget, ritual modals, or standup export.
-- Define interaction states: drag-and-drop feedback, loading skeletons, empty states, micro-animations, and theme support.
+- Identify required Web UI components and Android screens (Board, Backlog, Calendar, Reports, Task Detail Bottom Sheet, Ritual Wizards).
+- For mobile UX changes, update screens in Stitch Canvas (`projects/9973880088831671636`) and sync `docs/MOBILE_DESIGN.md` before engineering begins.
+- Define interaction states: loading skeletons, empty states, `48dp` touch targets, and WCAG AA contrast.
 
 ### 3. Collaborate with `@devops-engineer`
 - Check Firestore query patterns against `firestore.indexes.json`.

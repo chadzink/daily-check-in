@@ -1,35 +1,41 @@
 # DailyCheckIn - Multi-Agent Squad & Collaboration Guide
 
-This document outlines the roles, responsibilities, handoff contracts, and end-to-end workflows of the **5-Agent Agile Squad** collaborating to build, test, and maintain **DailyCheckIn**.
+This document outlines the roles, responsibilities, handoff contracts, and end-to-end workflows of the **6-Agent Agile Squad** collaborating to build, test, and maintain **DailyCheckIn** (Go Backend, React Web SPA, and Native Android App).
 
 ---
 
-## 1. The 5-Agent Agile Squad
+## 1. The 6-Agent Agile Squad
 
 ```mermaid
 flowchart TD
     subgraph Planning ["1. Scoping & Design"]
         PO["@product-owner<br>(Plans & Acceptance Criteria)"]
-        UI["@ui-designer<br>(Design System & Interaction UX)"]
-        INFRA["@devops-engineer<br>(Emulators & Composite Indexes)"]
+        UI["@ui-designer<br>(Web Tokens & Stitch Android Design)"]
+        INFRA["@devops-engineer<br>(Emulators, Docker & Android CI)"]
     end
 
     subgraph Implementation ["2. Engineering"]
-        DEV["@developer<br>(Go Backend & React Core)"]
+        DEV["@developer<br>(Go Backend & React Web)"]
+        MDEV["@mobile-developer<br>(Native Android Kotlin/Compose)"]
     end
 
     subgraph Verification ["3. QA & Sign-Off"]
-        QA["@tester<br>(Unit, Integration & Browser E2E)"]
+        QA["@tester<br>(Go, Web E2E & Android Emulator QA)"]
         REPORT["test-reports/<br>(Archived Sign-Off Reports)"]
     end
 
     PO --> UI
     PO --> INFRA
     PO --> DEV
+    PO --> MDEV
     UI --> DEV
+    UI --> MDEV
     INFRA --> DEV
+    INFRA --> MDEV
     DEV --> QA
-    QA -- "Issues Found" --> DEV
+    MDEV --> QA
+    QA -- "Web/API Issues" --> DEV
+    QA -- "Android Issues" --> MDEV
     QA -- "Sign-Off" --> REPORT
 ```
 
@@ -77,7 +83,18 @@ flowchart TD
 
 ---
 
-### ☁️ 4. `@devops-engineer` — DevOps & Cloud Infrastructure
+### 📱 4. `@mobile-developer` — Lead Android Mobile Developer
+- **Definition File:** [`.agents/agents/mobile-developer.md`](../.agents/agents/mobile-developer.md)
+- **Primary Goal:** Build and maintain the native Android app (`android/`) in Kotlin, Jetpack Compose, and Material 3 against the existing Go `/api/*` backend and Stitch Canvas designs.
+- **Core Responsibilities:**
+  1. **Compose UI & Stitch Fidelity:** Implements Material 3 theme tokens and screens from [`docs/MOBILE_DESIGN.md`](MOBILE_DESIGN.md) (`48dp` touch targets, `12sp` floor, WCAG AA contrast, edge-to-edge insets).
+  2. **Networking & Auth:** Maintains Retrofit/OkHttp API client, `kotlinx.serialization` DTOs, Firebase Auth Android SDK (with local Auth Emulator support), and `AuthInterceptor`.
+  3. **Timezone & Offline Resilience:** Uses device-local `java.time.LocalDate` (`YYYY-MM-DD`) and DataStore preferences for persisted UI state.
+  4. **Pre-Flight Self-Check:** Runs `cd android && ./gradlew testDebugUnitTest assembleDebug lintDebug` before handing off to QA.
+
+---
+
+### ☁️ 5. `@devops-engineer` — DevOps & Cloud Infrastructure
 - **Definition File:** [`.agents/agents/devops-engineer.md`](../.agents/agents/devops-engineer.md)
 - **Primary Goal:** Provide frictionless local emulator environments, secure cloud infrastructure, optimized container builds, and reliable CI/CD pipelines.
 - **Core Responsibilities:**
@@ -88,7 +105,7 @@ flowchart TD
 
 ---
 
-### 🧪 5. `@tester` — QA & Test Automation Engineer
+### 🧪 6. `@tester` — QA & Test Automation Engineer
 - **Definition File:** [`.agents/agents/agile-tester.md`](../.agents/agents/agile-tester.md)
 - **Primary Goal:** Verify every acceptance criterion, catch regressions, execute end-to-end user journeys, and persist verifiable test evidence.
 - **Core Responsibilities:**
@@ -139,10 +156,10 @@ Workflow 7: Sprint Retrospective & Continuous Imp. [Squad]
 | Phase / Ceremony | Artifact / Location | Owner | Consumer |
 | :--- | :--- | :--- | :--- |
 | **Specification (DoR)** | `/plans/PLAN-<feature-name>.md` | `@product-owner` | `@developer`, `@tester`, `@ui-designer` |
-| **Design Tokens** | `tailwind.config.js`, `frontend/src/index.css` | `@ui-designer` | `@developer` |
-| **Infrastructure** | `docker-compose.yml`, `firestore.indexes.json` | `@devops-engineer` | `@developer`, `@tester` |
+| **Design Tokens** | `tailwind.config.js`, `frontend/src/index.css`, `docs/MOBILE_DESIGN.md` (Stitch `9973880088831671636`) | `@ui-designer` | `@developer`, `@mobile-developer` |
+| **Infrastructure** | `docker-compose.yml`, `firestore.indexes.json`, `.github/workflows/android-ci.yml` | `@devops-engineer` | `@developer`, `@mobile-developer`, `@tester` |
 | **Workflow Runbooks** | `.agents/workflows/`, `.agents/skills/` | Squad | All Agents |
-| **Source Code** | `internal/...`, `frontend/src/...` | `@developer` | `@tester` |
+| **Source Code** | `internal/...`, `frontend/src/...`, `android/app/src/...` | `@developer`, `@mobile-developer` | `@tester` |
 | **QA Sign-Off Report** | `test-reports/QA-REPORT-<feature>-<date>.md` (audited for path & privacy hygiene) | `@tester` | `@product-owner`, Team |
 | **Test Logs & Media** | `test-results/screenshots/`, `test-results/*.log` (sanitized project-relative paths, zero PII) | `@tester` | Team Audit |
 
