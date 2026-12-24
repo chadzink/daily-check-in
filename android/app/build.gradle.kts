@@ -70,8 +70,8 @@ android {
         create("prodDebug") {
             initWith(getByName("debug"))
             matchingFallbacks += listOf("debug")
-            val apiBaseUrl = resolveProp("DAILYCHECKIN_PROD_API_URL", "https://checkin.chadzink.com/api/")
-            val fbProjectId = resolveProp("FIREBASE_PROJECT_ID", "dailycheckin-prod")
+            val apiBaseUrl = resolveProp("DAILYCHECKIN_PROD_API_URL", "https://api.example.com/api/")
+            val fbProjectId = resolveProp("FIREBASE_PROJECT_ID", "")
             val fbApiKey = resolveProp("FIREBASE_API_KEY", "")
             val fbAppId = resolveProp("FIREBASE_APP_ID", "")
             buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
@@ -93,8 +93,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            val apiBaseUrl = resolveProp("DAILYCHECKIN_PROD_API_URL", "https://checkin.chadzink.com/api/")
-            val fbProjectId = resolveProp("FIREBASE_PROJECT_ID", "dailycheckin-prod")
+            val apiBaseUrl = resolveProp("DAILYCHECKIN_PROD_API_URL", "https://api.example.com/api/")
+            val fbProjectId = resolveProp("FIREBASE_PROJECT_ID", "")
             val fbApiKey = resolveProp("FIREBASE_API_KEY", "")
             val fbAppId = resolveProp("FIREBASE_APP_ID", "")
             buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")

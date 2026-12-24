@@ -88,6 +88,7 @@ docker-compose.override.yml
 
 # Android
 android/.gradle/
+android/.kotlin/
 android/local.properties
 android/**/build/
 android/captures/

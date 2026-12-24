@@ -1,11 +1,11 @@
 # Copy these properties into android/local.properties (which is gitignored)
 # to install the prodDebug build onto your personal Android phone against
-# https://checkin.chadzink.com/api/
+# your deployed backend API (e.g., https://api.example.com/api/)
 
 sdk.dir=/Users/<your-username>/Library/Android/sdk
 
-# Production API base URL (defaults to https://checkin.chadzink.com/api/)
-DAILYCHECKIN_PROD_API_URL=https://checkin.chadzink.com/api/
+# Production API base URL (must end with /)
+DAILYCHECKIN_PROD_API_URL=https://api.example.com/api/
 
 # From Firebase Console -> Project Settings -> Your apps -> Android (com.dailycheckin.android)
 FIREBASE_PROJECT_ID=your-firebase-project-id

@@ -30,8 +30,8 @@ Native Android application for **DailyCheckIn** built with **Kotlin**, **Jetpack
 | Build Type | Backend API | Firebase Auth | Demo Button | Use Case |
 | :--- | :--- | :--- | :---: | :--- |
 | **`debug`** | `http://10.0.2.2:8080/api/` (overridable) | Local Auth Emulator (`10.0.2.2:9099`) | Shown | Local Android Emulator & USB dev |
-| **`prodDebug`** | `https://checkin.chadzink.com/api/` (overridable) | Live Firebase Auth | Hidden | Personal phone testing & sideloading (auto-signed with debug key) |
-| **`release`** | `https://checkin.chadzink.com/api/` (overridable) | Live Firebase Auth | Hidden | Minified production builds |
+| **`prodDebug`** | `https://api.example.com/api/` (overridable) | Live Firebase Auth | Hidden | Personal phone testing & sideloading (auto-signed with debug key) |
+| **`release`** | `https://api.example.com/api/` (overridable) | Live Firebase Auth | Hidden | Minified production builds |
 
 ---
 
@@ -41,7 +41,7 @@ Copy the keys from [`local.properties.example`](./local.properties.example) into
 
 ```properties
 sdk.dir=/Users/<your-username>/Library/Android/sdk
-DAILYCHECKIN_PROD_API_URL=https://checkin.chadzink.com/api/
+DAILYCHECKIN_PROD_API_URL=https://api.example.com/api/
 FIREBASE_PROJECT_ID=your-firebase-project-id
 FIREBASE_API_KEY=your-android-firebase-api-key
 FIREBASE_APP_ID=1:000000000000:android:your-app-id
