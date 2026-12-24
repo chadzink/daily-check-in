@@ -108,3 +108,17 @@ JAVA_HOME=/Library/Java/JavaVirtualMachines/openjdk-21.jdk/Contents/Home \
 ```
 
 Unit tests cover ViewModels (`LoginViewModelTest`, `TodayBoardViewModelTest`, `BacklogViewModelTest`, `MorningCheckInViewModelTest`, `EveningCheckOutViewModelTest`), backend JSON DTO compatibility (`BoardDtosSerializationTest`), and Markdown/CSV export formatting (`ExportFormattersTest`).
+
+---
+
+## Optional: Stitch Design Sync Setup
+
+You do **not** need Google Stitch access to build, test, or run the Android app. [`docs/MOBILE_DESIGN.md`](../docs/MOBILE_DESIGN.md) is the self-contained local design system reference used by the Compose theme.
+
+If you want to iterate on mobile UI designs in Stitch on a clone or fork:
+
+1. Install and enable the **Stitch Design** plugin in Antigravity and sign in with your own Google/Stitch account (no Stitch credentials or MCP configs are stored in this repository).
+2. Create your own Stitch project (or request access to the canonical project) and update `stitch_project_id` and `stitch_canvas_url` in [`docs/MOBILE_DESIGN.md`](../docs/MOBILE_DESIGN.md) if working on a fork.
+3. Run the `mobile-stitch-sync` skill ([`.agents/skills/mobile-stitch-sync/SKILL.md`](../.agents/skills/mobile-stitch-sync/SKILL.md)) to pull approved screen updates into `docs/MOBILE_DESIGN.md` and `android/`.
+
+> **Security:** Keep Stitch authentication and API keys strictly in your local IDE/plugin configuration — never commit them to git.
