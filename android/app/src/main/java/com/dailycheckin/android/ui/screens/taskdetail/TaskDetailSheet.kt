@@ -43,6 +43,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
+import com.dailycheckin.android.ui.components.VoiceAppendMode
+import com.dailycheckin.android.ui.components.VoiceMicIconButton
+import com.dailycheckin.android.ui.components.mergeDictatedText
+import com.dailycheckin.android.ui.components.rememberVoiceInputLauncher
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -338,6 +342,18 @@ fun TaskDetailBottomSheet(
             }
 
             // Notes Section with Edit / Preview toggle
+            val launchNotesVoiceInput = rememberVoiceInputLauncher(
+                prompt = "Dictate task notes",
+                onResult = { dictated ->
+                    if (!target.isReadOnly) {
+                        description = mergeDictatedText(
+                            description,
+                            dictated,
+                            VoiceAppendMode.NEWLINE
+                        )
+                    }
+                }
+            )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -349,12 +365,23 @@ fun TaskDetailBottomSheet(
                         style = MaterialTheme.typography.titleSmall,
                         color = CrispSnow
                     )
-                    TextButton(onClick = { isPreviewNotes = !isPreviewNotes }) {
-                        Text(
-                            text = if (isPreviewNotes) "Edit" else "Preview",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = SkyLight
-                        )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        if (!isPreviewNotes && !target.isReadOnly) {
+                            VoiceMicIconButton(
+                                contentDescription = "Dictate task notes",
+                                onClick = launchNotesVoiceInput
+                            )
+                        }
+                        TextButton(onClick = { isPreviewNotes = !isPreviewNotes }) {
+                            Text(
+                                text = if (isPreviewNotes) "Edit" else "Preview",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = SkyLight
+                            )
+                        }
                     }
                 }
 

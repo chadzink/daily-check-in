@@ -44,6 +44,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import com.dailycheckin.android.ui.components.VoiceAppendMode
+import com.dailycheckin.android.ui.components.VoiceMicIconButton
+import com.dailycheckin.android.ui.components.mergeDictatedText
+import com.dailycheckin.android.ui.components.rememberVoiceInputLauncher
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -624,6 +628,12 @@ private fun QuickAddTaskDialog(
     onSubmit: (String) -> Unit
 ) {
     var title by remember { mutableStateOf("") }
+    val launchVoiceInput = rememberVoiceInputLauncher(
+        prompt = "Speak your task title",
+        onResult = { dictated ->
+            title = mergeDictatedText(title, dictated, VoiceAppendMode.SPACE)
+        }
+    )
 
     AlertDialog(
         onDismissRequest = { if (!isSubmitting) onDismiss() },
@@ -642,6 +652,13 @@ private fun QuickAddTaskDialog(
                     value = title,
                     onValueChange = { title = it },
                     placeholder = { Text("What are you shipping today?", color = MutedSlate) },
+                    trailingIcon = {
+                        VoiceMicIconButton(
+                            contentDescription = "Dictate task title",
+                            enabled = !isSubmitting,
+                            onClick = launchVoiceInput
+                        )
+                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
