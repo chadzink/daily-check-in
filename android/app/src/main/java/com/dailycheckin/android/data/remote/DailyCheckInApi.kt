@@ -12,6 +12,7 @@ import com.dailycheckin.android.data.remote.dto.ExecuteCheckOutRequestDto
 import com.dailycheckin.android.data.remote.dto.MoveTaskToDateRequestDto
 import com.dailycheckin.android.data.remote.dto.PullDayTaskRequestDto
 import com.dailycheckin.android.data.remote.dto.ReorderBacklogRequestDto
+import com.dailycheckin.android.data.remote.dto.ReorderDayTasksRequestDto
 import com.dailycheckin.android.data.remote.dto.TaskDto
 import com.dailycheckin.android.data.remote.dto.UpdateDayTaskRequestDto
 import com.dailycheckin.android.data.remote.dto.UpdateTaskRequestDto
@@ -65,6 +66,12 @@ interface DailyCheckInApi {
     suspend fun demoteDayTask(
         @Path("date") date: String,
         @Path("id") dayTaskId: String
+    ): Response<Unit>
+
+    @PUT("days/{date}/reorder")
+    suspend fun reorderDayTasks(
+        @Path("date") date: String,
+        @Body request: ReorderDayTasksRequestDto
     ): Response<Unit>
 
     @GET("backlog")

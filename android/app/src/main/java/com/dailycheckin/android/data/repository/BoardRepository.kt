@@ -13,6 +13,7 @@ import com.dailycheckin.android.data.remote.dto.ExecuteCheckOutRequestDto
 import com.dailycheckin.android.data.remote.dto.MoveTaskToDateRequestDto
 import com.dailycheckin.android.data.remote.dto.PullDayTaskRequestDto
 import com.dailycheckin.android.data.remote.dto.ReorderBacklogRequestDto
+import com.dailycheckin.android.data.remote.dto.ReorderDayTasksRequestDto
 import com.dailycheckin.android.data.remote.dto.SubtaskDto
 import com.dailycheckin.android.data.remote.dto.TaskDto
 import com.dailycheckin.android.data.remote.dto.UpdateDayTaskRequestDto
@@ -37,6 +38,11 @@ interface BoardRepository {
     suspend fun createBacklogTask(title: String, description: String = ""): Result<TaskDto>
     suspend fun pullBacklogTask(date: String, taskId: String, today: String): Result<DayTaskDto>
     suspend fun reorderBacklog(orderedTaskIds: List<String>): Result<Unit>
+    suspend fun reorderDayTasks(
+        date: String,
+        status: DayStatus,
+        orderedDayTaskIds: List<String>
+    ): Result<Unit>
     suspend fun updateTask(
         taskId: String,
         title: String? = null,
@@ -160,6 +166,23 @@ class NetworkBoardRepository @Inject constructor(
         return safeCall {
             val res = api.reorderBacklog(ReorderBacklogRequestDto(orderedTaskIds))
             if (!res.isSuccessful) error("Failed to reorder backlog (${res.code()})")
+        }
+    }
+
+    override suspend fun reorderDayTasks(
+        date: String,
+        status: DayStatus,
+        orderedDayTaskIds: List<String>
+    ): Result<Unit> {
+        return safeCall {
+            val res = api.reorderDayTasks(
+                date = date,
+                request = ReorderDayTasksRequestDto(
+                    status = status,
+                    orderedDayTaskIds = orderedDayTaskIds
+                )
+            )
+            if (!res.isSuccessful) error("Failed to reorder day tasks (${res.code()})")
         }
     }
 

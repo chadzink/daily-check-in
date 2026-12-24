@@ -123,6 +123,32 @@ class MorningCheckInViewModel @Inject constructor(
         }
     }
 
+    fun moveBacklogItem(fromIndex: Int, toIndex: Int) {
+        val ctx = _uiState.value.context ?: return
+        val previous = ctx.backlogTasks
+        if (fromIndex !in previous.indices || toIndex !in previous.indices || fromIndex == toIndex) return
+
+        val reordered = previous.toMutableList().apply {
+            val moved = removeAt(fromIndex)
+            add(toIndex, moved)
+        }
+        _uiState.update { state ->
+            state.copy(context = state.context?.copy(backlogTasks = reordered))
+        }
+
+        viewModelScope.launch {
+            boardRepository.reorderBacklog(reordered.map { it.id })
+                .onFailure { err ->
+                    _uiState.update { state ->
+                        state.copy(
+                            context = state.context?.copy(backlogTasks = previous),
+                            errorMessage = err.message ?: "Failed to reorder backlog."
+                        )
+                    }
+                }
+        }
+    }
+
     fun movePrioritizedItem(fromIndex: Int, toIndex: Int) {
         _uiState.update { state ->
             val list = state.prioritizedToday.toMutableList()

@@ -58,6 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dailycheckin.android.data.remote.dto.DayStatus
 import com.dailycheckin.android.data.remote.dto.DayTaskWithDetailsDto
 import com.dailycheckin.android.data.remote.dto.RolloverAction
+import com.dailycheckin.android.ui.components.ReorderStepButtons
 import com.dailycheckin.android.ui.theme.Amber
 import com.dailycheckin.android.ui.theme.AmberLight
 import com.dailycheckin.android.ui.theme.BrandIndigo
@@ -316,7 +317,7 @@ fun MorningCheckInScreen(
                                 EmptyCard("No unscheduled tasks in your Global Backlog.")
                             }
                         } else {
-                            items(items = backlog, key = { it.id }) { task ->
+                            itemsIndexed(items = backlog, key = { _, task -> task.id }) { index, task ->
                                 val isSelected = state.selectedBacklogIds.contains(task.id)
                                 Surface(
                                     modifier = Modifier
@@ -337,7 +338,7 @@ fun MorningCheckInScreen(
                                     )
                                 ) {
                                     Row(
-                                        modifier = Modifier.padding(14.dp),
+                                        modifier = Modifier.padding(start = 14.dp, top = 6.dp, bottom = 6.dp, end = 4.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
@@ -362,6 +363,12 @@ fun MorningCheckInScreen(
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = CrispSnow,
                                             modifier = Modifier.weight(1f)
+                                        )
+                                        ReorderStepButtons(
+                                            canMoveUp = index > 0,
+                                            canMoveDown = index < backlog.lastIndex,
+                                            onMoveUp = { viewModel.moveBacklogItem(index, index - 1) },
+                                            onMoveDown = { viewModel.moveBacklogItem(index, index + 1) }
                                         )
                                     }
                                 }

@@ -135,6 +135,12 @@ data class ReorderBacklogRequestDto(
 )
 
 @Serializable
+data class ReorderDayTasksRequestDto(
+    val status: DayStatus? = null,
+    @SerialName("ordered_day_task_ids") val orderedDayTaskIds: List<String>
+)
+
+@Serializable
 enum class RolloverAction {
     @SerialName("ROLLOVER") ROLLOVER,
     @SerialName("KEEP_BLOCKED") KEEP_BLOCKED,

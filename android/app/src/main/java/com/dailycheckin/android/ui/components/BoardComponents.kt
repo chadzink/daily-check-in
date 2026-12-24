@@ -18,16 +18,23 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -40,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dailycheckin.android.data.remote.dto.DayStatus
 import com.dailycheckin.android.data.remote.dto.DayTaskWithDetailsDto
+import com.dailycheckin.android.data.remote.dto.SubtaskDto
 import com.dailycheckin.android.ui.theme.Amber
 import com.dailycheckin.android.ui.theme.AmberLight
 import com.dailycheckin.android.ui.theme.CoolSilver
@@ -169,6 +177,11 @@ fun TaskItemCard(
     isInteractive: Boolean,
     onToggleComplete: () -> Unit,
     onClick: (() -> Unit)? = null,
+    onToggleSubtask: ((String) -> Unit)? = null,
+    onMoveUp: (() -> Unit)? = null,
+    onMoveDown: (() -> Unit)? = null,
+    canMoveUp: Boolean = false,
+    canMoveDown: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val isBlocked = task.status == DayStatus.BLOCKED
@@ -179,6 +192,7 @@ fun TaskItemCard(
     }
     val completedSubtasks = task.subtasks.count { it.isCompleted }
     val totalSubtasks = task.subtasks.size
+    var subtasksExpanded by rememberSaveable(task.dayTaskId) { mutableStateOf(false) }
 
     Surface(
         modifier = modifier
@@ -304,12 +318,16 @@ fun TaskItemCard(
                     val allDone = completedSubtasks == totalSubtasks
                     val chipColor = if (allDone) EmeraldLight else CoolSilver
                     Surface(
+                        modifier = Modifier
+                            .heightIn(min = 32.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .clickable(role = Role.Button) { subtasksExpanded = !subtasksExpanded },
                         shape = RoundedCornerShape(999.dp),
                         color = if (allDone) Emerald.copy(alpha = 0.12f) else SurfaceContainer,
                         border = BorderStroke(1.dp, if (allDone) Emerald.copy(alpha = 0.25f) else SurfaceElevated)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
@@ -324,10 +342,136 @@ fun TaskItemCard(
                                 style = MonoCounterStyle,
                                 color = chipColor
                             )
+                            Icon(
+                                imageVector = if (subtasksExpanded) Icons.Filled.ExpandMore else Icons.Filled.ChevronRight,
+                                contentDescription = if (subtasksExpanded) "Collapse subtasks" else "Expand subtasks",
+                                tint = chipColor,
+                                modifier = Modifier.size(14.dp)
+                            )
                         }
+                    }
+
+                    AnimatedVisibility(visible = subtasksExpanded) {
+                        InlineSubtasksChecklist(
+                            subtasks = task.subtasks,
+                            isInteractive = isInteractive && onToggleSubtask != null,
+                            onToggleSubtask = { subId -> onToggleSubtask?.invoke(subId) }
+                        )
                     }
                 }
             }
+
+            if (isInteractive && (onMoveUp != null || onMoveDown != null)) {
+                ReorderStepButtons(
+                    canMoveUp = canMoveUp,
+                    canMoveDown = canMoveDown,
+                    onMoveUp = { onMoveUp?.invoke() },
+                    onMoveDown = { onMoveDown?.invoke() }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun InlineSubtasksChecklist(
+    subtasks: List<SubtaskDto>,
+    isInteractive: Boolean,
+    onToggleSubtask: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        subtasks.forEach { subtask ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .then(
+                        if (isInteractive) {
+                            Modifier.toggleable(
+                                value = subtask.isCompleted,
+                                role = Role.Checkbox,
+                                onValueChange = { onToggleSubtask(subtask.id) }
+                            )
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(18.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(
+                            if (subtask.isCompleted) Emerald else SurfaceContainer
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (subtask.isCompleted) {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = "Subtask completed",
+                            tint = PureWhite,
+                            modifier = Modifier.size(12.dp)
+                        )
+                    }
+                }
+                Text(
+                    text = subtask.title,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (subtask.isCompleted) MutedSlate else CoolSilver,
+                    textDecoration = if (subtask.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ReorderStepButtons(
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        IconButton(
+            onClick = onMoveUp,
+            enabled = canMoveUp,
+            modifier = Modifier.size(48.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Filled.ArrowUpward,
+                contentDescription = "Move task up",
+                tint = if (canMoveUp) CoolSilver else MutedSlate.copy(alpha = 0.35f),
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        IconButton(
+            onClick = onMoveDown,
+            enabled = canMoveDown,
+            modifier = Modifier.size(48.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Filled.ArrowDownward,
+                contentDescription = "Move task down",
+                tint = if (canMoveDown) CoolSilver else MutedSlate.copy(alpha = 0.35f),
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }

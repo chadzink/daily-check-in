@@ -294,7 +294,20 @@ fun TodayBoardScreen(
                                     rankIndex = index,
                                     isInteractive = !state.isReadOnly,
                                     onToggleComplete = { viewModel.toggleTaskCompletion(task) },
-                                    onClick = { viewModel.openTaskDetail(task) }
+                                    onClick = { viewModel.openTaskDetail(task) },
+                                    onToggleSubtask = { subId -> viewModel.toggleSubtaskCompletion(task, subId) },
+                                    onMoveUp = if (!state.isReadOnly) {
+                                        { viewModel.moveTodayTask(index, index - 1) }
+                                    } else {
+                                        null
+                                    },
+                                    onMoveDown = if (!state.isReadOnly) {
+                                        { viewModel.moveTodayTask(index, index + 1) }
+                                    } else {
+                                        null
+                                    },
+                                    canMoveUp = index > 0,
+                                    canMoveDown = index < state.todayTasks.lastIndex
                                 )
                             }
                         }
@@ -317,7 +330,8 @@ fun TodayBoardScreen(
                                     rankIndex = null,
                                     isInteractive = !state.isReadOnly,
                                     onToggleComplete = { viewModel.toggleTaskCompletion(task) },
-                                    onClick = { viewModel.openTaskDetail(task) }
+                                    onClick = { viewModel.openTaskDetail(task) },
+                                    onToggleSubtask = { subId -> viewModel.toggleSubtaskCompletion(task, subId) }
                                 )
                             }
                         }

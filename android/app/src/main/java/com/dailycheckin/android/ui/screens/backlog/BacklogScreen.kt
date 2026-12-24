@@ -1,5 +1,6 @@
 package com.dailycheckin.android.ui.screens.backlog
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,7 +24,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -46,6 +49,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +60,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dailycheckin.android.data.remote.dto.TaskDto
+import com.dailycheckin.android.ui.components.InlineSubtasksChecklist
+import com.dailycheckin.android.ui.components.ReorderStepButtons
 import com.dailycheckin.android.ui.screens.taskdetail.TaskDetailBottomSheet
 import com.dailycheckin.android.ui.theme.BrandIndigo
 import com.dailycheckin.android.ui.theme.CoolSilver
@@ -267,6 +273,7 @@ fun BacklogScreen(
                             }
                         }
                     } else {
+                        val showReorder = state.searchQuery.isBlank()
                         itemsIndexed(
                             items = state.filteredTasks,
                             key = { _, task -> task.id }
@@ -277,6 +284,12 @@ fun BacklogScreen(
                                 isPulling = state.pullingTaskIds.contains(task.id),
                                 isPullDisabled = state.isPullDisabled,
                                 onClick = { viewModel.openTaskDetail(task) },
+                                onToggleSubtask = { subId -> viewModel.toggleSubtaskCompletion(task, subId) },
+                                showReorderControls = showReorder,
+                                canMoveUp = index > 0,
+                                canMoveDown = index < state.filteredTasks.lastIndex,
+                                onMoveUp = { viewModel.moveBacklogTask(index, index - 1) },
+                                onMoveDown = { viewModel.moveBacklogTask(index, index + 1) },
                                 onPullToToday = {
                                     viewModel.pullToToday(task.id, onSuccess = onBoardMutated)
                                 }
@@ -323,10 +336,17 @@ private fun BacklogTaskCard(
     isPulling: Boolean,
     isPullDisabled: Boolean,
     onClick: () -> Unit,
+    onToggleSubtask: (String) -> Unit,
+    showReorderControls: Boolean,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
     onPullToToday: () -> Unit
 ) {
     val completedSubtasks = task.subtasks.count { it.isCompleted }
     val totalSubtasks = task.subtasks.size
+    var subtasksExpanded by rememberSaveable(task.id) { mutableStateOf(false) }
 
     Surface(
         modifier = Modifier
@@ -369,6 +389,24 @@ private fun BacklogTaskCard(
                         )
                     }
                 }
+                if (showReorderControls) {
+                    ReorderStepButtons(
+                        canMoveUp = canMoveUp,
+                        canMoveDown = canMoveDown,
+                        onMoveUp = onMoveUp,
+                        onMoveDown = onMoveDown
+                    )
+                }
+            }
+
+            if (totalSubtasks > 0) {
+                AnimatedVisibility(visible = subtasksExpanded) {
+                    InlineSubtasksChecklist(
+                        subtasks = task.subtasks,
+                        isInteractive = true,
+                        onToggleSubtask = onToggleSubtask
+                    )
+                }
             }
 
             Row(
@@ -378,26 +416,36 @@ private fun BacklogTaskCard(
             ) {
                 if (totalSubtasks > 0) {
                     val allDone = completedSubtasks == totalSubtasks
+                    val chipColor = if (allDone) EmeraldLight else CoolSilver
                     Surface(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button) { subtasksExpanded = !subtasksExpanded },
                         shape = CircleShape,
                         color = if (allDone) Emerald.copy(alpha = 0.12f) else SurfaceContainer,
                         border = BorderStroke(1.dp, if (allDone) Emerald.copy(alpha = 0.25f) else SurfaceElevated)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Checklist,
                                 contentDescription = null,
-                                tint = if (allDone) EmeraldLight else CoolSilver,
+                                tint = chipColor,
                                 modifier = Modifier.size(13.dp)
                             )
                             Text(
                                 text = "$completedSubtasks/$totalSubtasks subtasks",
                                 style = MonoCounterStyle,
-                                color = if (allDone) EmeraldLight else CoolSilver
+                                color = chipColor
+                            )
+                            Icon(
+                                imageVector = if (subtasksExpanded) Icons.Filled.ExpandMore else Icons.Filled.ChevronRight,
+                                contentDescription = if (subtasksExpanded) "Collapse subtasks" else "Expand subtasks",
+                                tint = chipColor,
+                                modifier = Modifier.size(14.dp)
                             )
                         }
                     }

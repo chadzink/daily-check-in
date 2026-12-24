@@ -164,6 +164,61 @@ class BacklogViewModel @Inject constructor(
         }
     }
 
+    fun toggleSubtaskCompletion(task: TaskDto, subtaskId: String) {
+        val previousSubtasks = task.subtasks
+        val updatedSubtasks = task.subtasks.map { sub ->
+            if (sub.id == subtaskId) sub.copy(isCompleted = !sub.isCompleted) else sub
+        }
+        if (updatedSubtasks == previousSubtasks) return
+
+        _uiState.update { state ->
+            state.copy(
+                allTasks = state.allTasks.map {
+                    if (it.id == task.id) it.copy(subtasks = updatedSubtasks) else it
+                }
+            )
+        }
+
+        viewModelScope.launch {
+            boardRepository.updateTask(
+                taskId = task.id,
+                subtasks = updatedSubtasks
+            ).onFailure { err ->
+                _uiState.update { state ->
+                    state.copy(
+                        allTasks = state.allTasks.map {
+                            if (it.id == task.id) it.copy(subtasks = previousSubtasks) else it
+                        },
+                        errorMessage = err.message ?: "Failed to update subtask."
+                    )
+                }
+            }
+        }
+    }
+
+    fun moveBacklogTask(fromIndex: Int, toIndex: Int) {
+        val previous = _uiState.value.allTasks
+        if (fromIndex !in previous.indices || toIndex !in previous.indices || fromIndex == toIndex) return
+
+        val reordered = previous.toMutableList().apply {
+            val moved = removeAt(fromIndex)
+            add(toIndex, moved)
+        }
+        _uiState.update { it.copy(allTasks = reordered) }
+
+        viewModelScope.launch {
+            boardRepository.reorderBacklog(reordered.map { it.id })
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            allTasks = previous,
+                            errorMessage = err.message ?: "Failed to reorder backlog."
+                        )
+                    }
+                }
+        }
+    }
+
     fun openTaskDetail(task: TaskDto) {
         _uiState.update {
             it.copy(

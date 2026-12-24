@@ -180,6 +180,76 @@ class TodayBoardViewModel @Inject constructor(
         }
     }
 
+    fun toggleSubtaskCompletion(task: DayTaskWithDetailsDto, subtaskId: String) {
+        val current = _boardState.value
+        if (current.isReadOnly || task.status == DayStatus.YESTERDAY) return
+
+        val previousSubtasks = task.subtasks
+        val updatedSubtasks = task.subtasks.map { sub ->
+            if (sub.id == subtaskId) sub.copy(isCompleted = !sub.isCompleted) else sub
+        }
+        if (updatedSubtasks == previousSubtasks) return
+
+        _boardState.update { state ->
+            state.copy(
+                todayTasks = state.todayTasks.map {
+                    if (it.dayTaskId == task.dayTaskId) it.copy(subtasks = updatedSubtasks) else it
+                },
+                blockedTasks = state.blockedTasks.map {
+                    if (it.dayTaskId == task.dayTaskId) it.copy(subtasks = updatedSubtasks) else it
+                }
+            )
+        }
+
+        viewModelScope.launch {
+            boardRepository.updateTask(
+                taskId = task.taskId,
+                subtasks = updatedSubtasks
+            ).onFailure { err ->
+                _boardState.update { state ->
+                    state.copy(
+                        todayTasks = state.todayTasks.map {
+                            if (it.dayTaskId == task.dayTaskId) it.copy(subtasks = previousSubtasks) else it
+                        },
+                        blockedTasks = state.blockedTasks.map {
+                            if (it.dayTaskId == task.dayTaskId) it.copy(subtasks = previousSubtasks) else it
+                        },
+                        errorMessage = err.message ?: "Failed to update subtask."
+                    )
+                }
+            }
+        }
+    }
+
+    fun moveTodayTask(fromIndex: Int, toIndex: Int) {
+        val current = _boardState.value
+        if (current.isReadOnly) return
+        val previous = current.todayTasks
+        if (fromIndex !in previous.indices || toIndex !in previous.indices || fromIndex == toIndex) return
+
+        val reordered = previous.toMutableList().apply {
+            val moved = removeAt(fromIndex)
+            add(toIndex, moved)
+        }.mapIndexed { idx, item -> item.copy(priorityOrder = idx + 1) }
+
+        _boardState.update { it.copy(todayTasks = reordered) }
+
+        viewModelScope.launch {
+            boardRepository.reorderDayTasks(
+                date = current.selectedDate,
+                status = DayStatus.TODAY,
+                orderedDayTaskIds = reordered.map { it.dayTaskId }
+            ).onFailure { err ->
+                _boardState.update {
+                    it.copy(
+                        todayTasks = previous,
+                        errorMessage = err.message ?: "Failed to reorder tasks."
+                    )
+                }
+            }
+        }
+    }
+
     fun toggleRowCollapsed(rowKey: String) {
         viewModelScope.launch {
             uiPreferences.toggleRowCollapsed(rowKey)
