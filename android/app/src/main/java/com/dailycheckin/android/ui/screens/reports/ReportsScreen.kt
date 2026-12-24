@@ -42,11 +42,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dailycheckin.android.ui.screens.board.formatDisplayDate
 import com.dailycheckin.android.ui.screens.board.formatTime
+import com.dailycheckin.android.util.formatAppVersionLabel
 import com.dailycheckin.android.ui.theme.Amber
 import com.dailycheckin.android.ui.theme.AmberLight
 import com.dailycheckin.android.ui.theme.BrandIndigo
@@ -322,6 +324,16 @@ fun ReportsScreen(
                         }
                     }
                 }
+
+                Text(
+                    text = formatAppVersionLabel(),
+                    style = MonoCounterStyle,
+                    color = MutedSlate,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
+                )
             }
         }
     }

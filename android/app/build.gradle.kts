@@ -13,12 +13,22 @@ android {
     namespace = "com.dailycheckin.android"
     compileSdk = 35
 
+    val gitSha: String = runCatching {
+        val process = ProcessBuilder("git", "rev-parse", "--short", "HEAD")
+            .directory(rootProject.projectDir)
+            .redirectErrorStream(true)
+            .start()
+        val output = process.inputStream.bufferedReader().readText().trim()
+        if (process.waitFor() == 0 && output.isNotBlank()) output else "unknown"
+    }.getOrDefault("unknown")
+
     defaultConfig {
         applicationId = "com.dailycheckin.android"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "GIT_SHA", "\"$gitSha\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

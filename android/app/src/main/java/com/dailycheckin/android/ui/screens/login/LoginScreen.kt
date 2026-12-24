@@ -52,6 +52,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dailycheckin.android.BuildConfig
 import com.dailycheckin.android.ui.theme.BrandIndigo
+import com.dailycheckin.android.util.formatAppVersionLabel
 import com.dailycheckin.android.ui.theme.CoolSilver
 import com.dailycheckin.android.ui.theme.CrispSnow
 import com.dailycheckin.android.ui.theme.DangerGlassBg
@@ -271,6 +272,16 @@ fun LoginScreen(
                         )
                     }
                 }
+
+                Text(
+                    text = formatAppVersionLabel(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MutedSlate,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                )
             }
         }
     }
