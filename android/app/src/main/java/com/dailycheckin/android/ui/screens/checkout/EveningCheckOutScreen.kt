@@ -36,6 +36,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import com.dailycheckin.android.ui.components.VoiceAppendMode
+import com.dailycheckin.android.ui.components.VoiceMicIconButton
+import com.dailycheckin.android.ui.components.mergeDictatedText
+import com.dailycheckin.android.ui.components.rememberVoiceInputLauncher
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -340,12 +344,34 @@ fun EveningCheckOutScreen(
 
                 // Daily Reflection Input
                 item(key = "daily-reflection") {
+                    val launchReflectionVoiceInput = rememberVoiceInputLauncher(
+                        prompt = "Dictate daily reflection",
+                        onResult = { dictated ->
+                            viewModel.onReflectionChanged(
+                                mergeDictatedText(
+                                    state.reflectionNotes,
+                                    dictated,
+                                    VoiceAppendMode.NEWLINE
+                                )
+                            )
+                        }
+                    )
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = "Daily Reflection",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = CrispSnow
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "Daily Reflection",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = CrispSnow
+                            )
+                            VoiceMicIconButton(
+                                contentDescription = "Dictate daily reflection",
+                                onClick = launchReflectionVoiceInput
+                            )
+                        }
                         OutlinedTextField(
                             value = state.reflectionNotes,
                             onValueChange = viewModel::onReflectionChanged,

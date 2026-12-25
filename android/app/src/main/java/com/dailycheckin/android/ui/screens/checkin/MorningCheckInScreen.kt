@@ -43,6 +43,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import com.dailycheckin.android.ui.components.VoiceAppendMode
+import com.dailycheckin.android.ui.components.VoiceMicIconButton
+import com.dailycheckin.android.ui.components.mergeDictatedText
+import com.dailycheckin.android.ui.components.rememberVoiceInputLauncher
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -448,25 +452,53 @@ fun MorningCheckInScreen(
                         }
 
                         item(key = "morning-notes") {
-                            OutlinedTextField(
-                                value = state.notes,
-                                onValueChange = viewModel::onNotesChanged,
-                                label = { Text("Morning Focus Note (Optional)") },
-                                placeholder = { Text("Top theme or goal for today…", color = MutedSlate) },
-                                minLines = 3,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = MidnightSurface,
-                                    unfocusedContainerColor = MidnightSurface,
-                                    focusedBorderColor = IndigoBright,
-                                    unfocusedBorderColor = SurfaceContainer,
-                                    focusedTextColor = CrispSnow,
-                                    unfocusedTextColor = CrispSnow,
-                                    focusedLabelColor = CoolSilver,
-                                    unfocusedLabelColor = MutedSlate
-                                )
+                            val launchMorningVoiceInput = rememberVoiceInputLauncher(
+                                prompt = "Dictate morning focus note",
+                                onResult = { dictated ->
+                                    viewModel.onNotesChanged(
+                                        mergeDictatedText(
+                                            state.notes,
+                                            dictated,
+                                            VoiceAppendMode.NEWLINE
+                                        )
+                                    )
+                                }
                             )
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = "Morning Focus Note (Optional)",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = CrispSnow
+                                    )
+                                    VoiceMicIconButton(
+                                        contentDescription = "Dictate morning focus note",
+                                        onClick = launchMorningVoiceInput
+                                    )
+                                }
+                                OutlinedTextField(
+                                    value = state.notes,
+                                    onValueChange = viewModel::onNotesChanged,
+                                    placeholder = { Text("Top theme or goal for today…", color = MutedSlate) },
+                                    minLines = 3,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = MidnightSurface,
+                                        unfocusedContainerColor = MidnightSurface,
+                                        focusedBorderColor = IndigoBright,
+                                        unfocusedBorderColor = SurfaceContainer,
+                                        focusedTextColor = CrispSnow,
+                                        unfocusedTextColor = CrispSnow,
+                                        focusedLabelColor = CoolSilver,
+                                        unfocusedLabelColor = MutedSlate
+                                    )
+                                )
+                            }
                         }
                     }
                 }

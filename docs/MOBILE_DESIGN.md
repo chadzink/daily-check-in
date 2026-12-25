@@ -154,6 +154,12 @@ typography:
   - Secondary: `#1e293b` fill, `#334155` `1dp` border, `#e2e8f0` text.
 - **Inputs & Bottom Sheets**: Inset `#020617` (`80%` opacity) fields with `#1e293b` border turning `#6366f1` on focus; modal bottom sheets use `#0f172a` with top drag handle and `24dp` top corners.
 - **Android Bottom Navigation Bar**: Anchored `#0f172a` translucent bar with `1dp` top border (`#1e293b`), indigo active pill indicator, and 4 destinations: **Board**, **Backlog**, **Calendar**, **Reports**.
+- **Voice-to-Text Input Button (`VoiceMicIconButton`)** *(synced from Stitch `PLAN-017`)*: `48dp × 48dp` minimum touch target, `12dp` (`rounded-md`) shape, `Icons.Rounded.Mic` in `SkyLight` (`#38bdf8`) resting tint with `Sky` `10%` press/ripple background and `IndigoBright` focus ring (`Disabled` uses `MutedSlate` at `45%` alpha). Used on:
+  - **Today Quick-Add & Backlog Add dialogs**: trailing icon button inside the single-line task title `OutlinedTextField` (`"Dictate task title"`).
+  - **Task Detail Sheet (Notes)**: in the header row beside **Edit / Preview**, hidden in Preview mode and when read-only (`"Dictate task notes"`).
+  - **Morning Check-In (Morning Focus Note)**: in the header row beside `"Morning Focus Note (Optional)"` above the multi-line input (`"Dictate morning focus note"`).
+  - **Evening Check-Out (Daily Reflection)**: in the header row beside `"Daily Reflection"` above the multi-line input (`"Dictate daily reflection"`).
+  - **Unavailable Fallback**: When no speech recognizer handles `RecognizerIntent.ACTION_RECOGNIZE_SPEECH`, show a non-blocking snackbar/toast (`mic_off` icon tinted `AmberLight`, message `"Voice input isn't available on this device."`, dismiss action `"OK"`).
 
 ## 5. Layout Principles
 
